@@ -1,0 +1,67 @@
+PROMPT:
+Create a complete, realistic, professional mobile app UI design (Android + iOS style, 9:19.5 ratio screenshots) for “SkyFarm” – India’s AI-powered Pest Detection & Smart Drone Spraying App made exclusively for Indian farmers.
+Logo: Use the EXACT SkyFarm logo provided in the image (green drone spraying water droplets over stylized green-blue farm fields, surrounded by leaves, text “SKYFARM” in bold dark green below). Place this exact logo on every screen at the top-left or center where appropriate. Do not change or recreate the logo.
+Color Palette (farmer-friendly & realistic):
+Main green (#1E6B3A), vibrant field green (#2E8B57), earthy brown (#8B5A2B), sky blue (#81D4FA), warm beige background (#F5F0E8), sunny yellow accents (#F4C430), dark green text. High contrast, large fonts (minimum 18pt), simple icons, very clean and rural-friendly design.
+Language: Fully bilingual – English + Hindi (Devanagari). Show both languages side-by-side or with clear Hindi below English on every screen. Add a language toggle (EN / हिंदी) in the top-right corner on all screens. All buttons and text must be in both languages.
+Overall Style: Realistic mobile app screenshots, modern but simple for Indian farmers (large buttons, big icons, minimal text, lots of real Indian farm photos). Use realistic photographs of Indian farmers (both men and women in traditional attire), paddy fields, wheat fields, cotton farms, drones flying over crops, etc. wherever needed. Add helpful info pop-ups and tooltips everywhere a farmer might get stuck (with “?” icon that opens simple Hindi + English explanation).
+
+App Flow & Screens to Generate (in order):
+
+Landing Page
+Full-screen realistic Indian farmland background with flying drone. Exact SkyFarm logo big at center-top. Tagline in big bold text:
+“Smart Pest Control & Precision Spraying for Indian Farmers”
+“भारतीय किसानों के लिए स्मार्ट कीट नियंत्रण और प्रिसीजन स्प्रेइंग”
+Two big green buttons at bottom: “Sign Up” (साइन अप) and “Login” (लॉगिन). Subtle “Trusted by 1,00,000+ Farmers” at very bottom.
+Login / Sign Up Page
+Clean form with phone number (most important for Indian farmers), OTP login option, Google login button. Separate tabs for Login and Sign Up. Background soft farm image. “Forgot Password?” link. Bilingual.
+Farmer Profile Completion Page (opens right after first login)
+Header: “Complete Your Farmer Profile / अपनी किसान प्रोफाइल पूरी करें”
+Fields (all bilingual, with dropdowns where logical):
+Full Name
+Phone Number
+Village, District, State (example dropdowns: Punjab, Uttar Pradesh, Maharashtra, etc.)
+Farm Size (Acres)
+Main Crops (multi-select): Rice, Wheat, Cotton, Sugarcane, Maize, Pulses, Vegetables, Mustard, etc.
+Soil Type: Loamy, Clayey, Sandy, Black, Red
+Irrigation: Drip, Sprinkler, Canal, Rainfed, Tube-well
+Any previous pest problems (multi-select common Indian pests)
+Do you have a drone? (Yes/No)
+Progress bar at top. Big green “Save Profile & Continue / प्रोफाइल सहेजें और जारी रखें” button. Helpful tooltip on every field.
+
+Main Dashboard (after profile is complete)
+Top bar: exact small SkyFarm logo + “Namaste, [Farmer Name]!” + weather widget for user’s location + language toggle + profile icon.
+Big welcome banner with realistic farm photo.
+Five main feature cards (beautiful grid, large icons, short description in both languages, “Open →” button):Main Feature 1: AI Pest Detection
+Main Feature 2: Smart Precision Spraying
+Main Feature 3: Animal Intrusion Detection
+Main Feature 4: Real-Time Crop Monitoring
+Main Feature 5: Predictive Pest InsightsBottom navigation bar: Home | Features | My Logs | Help | Profile
+
+5–9. Separate Full-Screen Pages for each of the 5 Main Features (one detailed page per feature):
+Feature 1 – AI Pest Detection
+Header + “How it works” section (3 simple steps with icons + real photos).
+Option: “Upload Photo” or “Take Photo” or “Connect Drone”.
+Demo screen: Farmer uploads a real photo of pest-affected cotton/paddy → AI instantly shows result with red highlights on pests, name of pest (e.g. “Pink Bollworm – 65% infestation”), confidence %, and “Recommended Action”.
+Big “Proceed to Spray” button. Help text for farmers who get stuck.
+Feature 2 – Smart Precision Spraying (combines weather adaptive + precision targeted)
+“How it works” with 4 steps.
+Demo: Field map (aerial realistic Indian farm) → AI highlights only affected areas → Shows exact pesticide name, quantity, best time → Weather check (if rain coming, shows warning).
+Log history section at bottom. “Start Drone Spraying” big button.
+Feature 3 – Animal Intrusion Detection
+“How it works”: Drone patrols → Camera detects animals → Instant alert with photo.
+Demo: Real photo of cow/goat in wheat field → “Goat detected in Section B” + location + sound alert option.
+Feature 4 – Real-Time Crop Monitoring
+Live drone/camera view demo (multiple realistic crop photos with health score, color-coded green/yellow/red). NDVI-style health map. Alerts for any problem.
+Feature 5 – Predictive Pest Insights
+Graph showing next 30 days pest risk for the farmer’s crops + preventive pesticide recommendations (e.g. “High chance of Stem Borer in 12 days – Use Neem-based spray now”). Based on his profile crops and weather.
+For every feature page:
+
+Top: back button + exact small logo + feature name (English + Hindi)
+Clear “How it works” explanation with 3–4 illustrated steps
+Realistic demo/mockup of the feature working (use real Indian crop and farmer photos)
+Large green “Proceed / Start Now” button
+Multiple help icons and tooltips in Hindi + English wherever a farmer can get confused
+Voice input mic icon (for Hindi voice commands)
+
+Generate all screens as separate, high-quality, realistic mobile UI mockups with consistent design, exact logo, bilingual text, farmer-friendly colors, and realistic Indian farm imagery. Make the entire app feel simple, trustworthy, and made for real Indian farmers.
