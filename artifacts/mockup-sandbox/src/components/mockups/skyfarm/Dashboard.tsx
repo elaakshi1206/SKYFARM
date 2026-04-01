@@ -156,7 +156,7 @@ export function Dashboard() {
       <div className="fixed bottom-0 left-0 right-0 flex items-center justify-around px-2 py-2 border-t" style={{background: 'white', borderColor: '#E8E0D0', maxWidth: 390, margin: '0 auto', boxShadow: '0 -4px 20px rgba(0,0,0,0.08)'}}>
         {[
           {icon: '🏠', en: 'Home', hi: 'होम', active: true},
-          {icon: '⚙️', en: 'Features', hi: 'सुविधाएँ', active: false},
+          {icon: '⚙️', en: 'Settings', hi: 'सेटिंग्स', active: false},
           {icon: '📋', en: 'My Logs', hi: 'मेरे लॉग', active: false},
           {icon: '❓', en: 'Help', hi: 'मदद', active: false},
           {icon: '👤', en: 'Profile', hi: 'प्रोफाइल', active: false},
