@@ -39,9 +39,7 @@ export function LandingPage() {
             </div>
 
             <div className="flex justify-center mb-6">
-              <div className="rounded-3xl p-3" style={{background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)'}}>
-                <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm Logo" style={{width: 180, height: 180, objectFit: 'contain'}} />
-              </div>
+              <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm Logo" style={{width: 200, height: 200, objectFit: 'contain', mixBlendMode: 'multiply'}} />
             </div>
 
             <h1 className="text-2xl font-bold leading-tight mb-2" style={{color: 'white', textShadow: '0 2px 8px rgba(0,0,0,0.3)'}}>
