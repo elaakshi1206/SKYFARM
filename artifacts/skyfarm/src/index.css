@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --font-sans: var(--app-font-sans);
+}
+
+:root {
+  --background: 40 30% 95%;
+  --foreground: 140 50% 8%;
+  --border: 35 20% 85%;
+  --primary: 140 56% 27%;
+  --primary-foreground: 0 0% 100%;
+  --app-font-sans: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  --radius: 0.75rem;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  background: #F5F0E8;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile-first phone frame on desktop */
+.phone-container {
+  width: 390px;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  background: #F5F0E8;
+}
+
+@media (min-width: 640px) {
+  body {
+    background: #1a3a2a;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(30,107,58,0.4) 0%, transparent 70%),
+                      radial-gradient(ellipse at 80% 20%, rgba(129,212,250,0.15) 0%, transparent 60%);
+  }
+  .phone-container {
+    min-height: 844px;
+    height: auto;
+    border-radius: 40px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 12px #0f1a12, inset 0 0 0 1px rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+}
+
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, select { font-family: inherit; }

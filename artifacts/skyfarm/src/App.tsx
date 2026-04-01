@@ -1,0 +1,898 @@
+import { useState } from 'react';
+
+type Screen = 'landing' | 'login' | 'otp' | 'profile' | 'dashboard' | 'pest' | 'spray' | 'animal' | 'monitor' | 'insights';
+type Lang = 'en' | 'hi' | 'mr';
+
+const T: Record<Lang, Record<string, string>> = {
+  en: {
+    tagline: "India's #1 Smart Farming App",
+    signup: 'Sign Up', login: 'Login',
+    trusted: 'Trusted by', farmers: '1,00,000+ Farmers',
+    welcomeBack: 'Welcome Back!', welcomeSub: 'Login to your SkyFarm account',
+    phone: 'Phone Number', phonePlaceholder: '9876543210',
+    otpLogin: 'OTP Login (Recommended)', otpSub: 'Get a one-time password on your phone',
+    sendOtp: 'Send OTP', orText: 'OR',
+    google: 'Continue with Google',
+    forgotPwd: 'Forgot Password?',
+    safeData: 'Your data is safe & secure',
+    enterOtp: 'Enter OTP', otpSent: 'OTP sent to +91 98765 43210',
+    verifyOtp: 'Verify & Login',
+    resendOtp: 'Resend OTP',
+    profileTitle: 'Complete Your Farmer Profile',
+    profileSub: 'Fill in your details to get started',
+    fullName: 'Full Name', namePH: 'e.g. Ramesh Kumar',
+    phoneNum: 'Phone Number',
+    location: 'Location (Village, District, State)',
+    farmSize: 'Farm Size (in Acres)', farmPH: 'e.g. 5.5',
+    mainCrops: 'Main Crops (Select all that apply)',
+    soilType: 'Soil Type', irrigation: 'Irrigation Type',
+    pestHistory: 'Previous Pest Problems',
+    saveProfile: 'Save & Continue',
+    namaste: 'Namaste,', weatherLabel: 'Partly Cloudy',
+    farmHealth: 'Farm Health Score', healthy: 'Healthy!',
+    mainFeatures: 'Main Features',
+    f1: 'AI Pest Detection', f1s: 'Identify pests instantly with AI',
+    f2: 'Smart Drone Spraying', f2s: 'Precision spray only affected areas',
+    f3: 'Animal Intrusion Alert', f3s: 'Protect crops from animals',
+    f4: 'Real-Time Crop Monitoring', f4s: 'Live health map of your fields',
+    f5: 'Predictive Pest Insights', f5s: '30-day pest forecast & prevention',
+    open: 'Open →',
+    home: 'Home', settings: 'Settings', myLogs: 'My Logs', help: 'Help', profile: 'Profile',
+    howItWorks: 'How it works',
+    pestStep1: 'Take / Upload photo', pestStep2: 'AI analyzes pests', pestStep3: 'Get treatment plan',
+    takePhoto: 'Take Photo', uploadPhoto: 'Upload Photo', connectDrone: 'Connect Drone',
+    detected: 'Pink Bollworm Detected!', infest: '65% Infestation',
+    confidence: 'Confidence: 94%', cropLabel: 'Cotton Crop',
+    recAction: 'Recommended Action', proceedSpray: 'Proceed to Spray Now',
+    sprayStep1: 'Map your field', sprayStep2: 'AI marks risk zones', sprayStep3: 'Weather check', sprayStep4: 'Drone sprays',
+    sprayPlan: 'AI Spray Plan',
+    pesticide: 'Pesticide', quantity: 'Quantity', bestTime: 'Best Time', areaToSpray: 'Area to spray',
+    weatherWarn: 'Rain in 4 hrs. Spray now or wait 2 days',
+    startDrone: 'Start Drone Spraying',
+    sprayHistory: 'Spray History',
+    animalStep1: 'Drone patrols field', animalStep2: 'Camera detects animals', animalStep3: 'Instant alert to you',
+    animalDetected: 'Goat detected in Section B!', animalCount: '3 Goats · North Zone',
+    soundAlert: 'Sound Alert', callMe: 'Call Me',
+    recentAlerts: 'Recent Alerts',
+    monitorStep1: 'Drone scans field', monitorStep2: 'NDVI health map', monitorStep3: 'Color-coded alerts',
+    ndviMap: 'NDVI Health Map · Live',
+    sectionA: 'Section A', sectionB: 'Section B', sectionC: 'Section C', sectionD: 'Section D',
+    startMonitor: 'Start Live Monitoring',
+    insightTitle: 'Next 30 Days Pest Risk Forecast',
+    upcomingRisks: 'Upcoming Risks & Prevention',
+    scheduleNow: 'Schedule Prevention Now',
+    newHere: 'New here?', signUpNow: 'Sign Up',
+  },
+  hi: {
+    tagline: 'भारत का नंबर 1 स्मार्ट खेती ऐप',
+    signup: 'साइन अप', login: 'लॉगिन',
+    trusted: 'भरोसा करते हैं', farmers: '1,00,000+ किसान',
+    welcomeBack: 'वापस स्वागत है!', welcomeSub: 'SkyFarm खाते में लॉगिन करें',
+    phone: 'मोबाइल नंबर', phonePlaceholder: '9876543210',
+    otpLogin: 'OTP लॉगिन (सुझाया गया)', otpSub: 'फोन पर OTP मिलेगा',
+    sendOtp: 'OTP भेजें', orText: 'या',
+    google: 'Google से जारी रखें',
+    forgotPwd: 'पासवर्ड भूल गए?',
+    safeData: 'आपका डेटा सुरक्षित है',
+    enterOtp: 'OTP दर्ज करें', otpSent: '+91 98765 43210 पर OTP भेजा',
+    verifyOtp: 'OTP सत्यापित करें',
+    resendOtp: 'OTP फिर भेजें',
+    profileTitle: 'किसान प्रोफाइल पूरी करें',
+    profileSub: 'शुरू करने के लिए जानकारी भरें',
+    fullName: 'पूरा नाम', namePH: 'जैसे रमेश कुमार',
+    phoneNum: 'मोबाइल नंबर',
+    location: 'स्थान (गाँव, जिला, राज्य)',
+    farmSize: 'खेत का आकार (एकड़ में)', farmPH: 'जैसे 5.5',
+    mainCrops: 'मुख्य फसलें (सभी चुनें)',
+    soilType: 'मिट्टी का प्रकार', irrigation: 'सिंचाई का प्रकार',
+    pestHistory: 'पिछली कीट समस्याएँ',
+    saveProfile: 'सहेजें और जारी रखें',
+    namaste: 'नमस्ते,', weatherLabel: 'आंशिक बादल',
+    farmHealth: 'खेत स्वास्थ्य स्कोर', healthy: 'स्वस्थ!',
+    mainFeatures: 'मुख्य सुविधाएँ',
+    f1: 'AI कीट पहचान', f1s: 'AI से तुरंत कीट पहचानें',
+    f2: 'स्मार्ट ड्रोन स्प्रे', f2s: 'प्रभावित क्षेत्र पर सटीक स्प्रे',
+    f3: 'पशु घुसपैठ अलर्ट', f3s: 'जानवरों से फसल बचाएं',
+    f4: 'वास्तविक समय फसल निगरानी', f4s: 'खेत का लाइव स्वास्थ्य नक्शा',
+    f5: 'कीट भविष्यवाणी', f5s: '30 दिन का कीट पूर्वानुमान',
+    open: 'खोलें →',
+    home: 'होम', settings: 'सेटिंग्स', myLogs: 'लॉग', help: 'मदद', profile: 'प्रोफाइल',
+    howItWorks: 'कैसे काम करता है',
+    pestStep1: 'फोटो लें / अपलोड करें', pestStep2: 'AI कीट विश्लेषण', pestStep3: 'उपचार योजना पाएं',
+    takePhoto: 'फोटो लें', uploadPhoto: 'अपलोड करें', connectDrone: 'ड्रोन जोड़ें',
+    detected: 'गुलाबी बोलवर्म मिला!', infest: '65% संक्रमण',
+    confidence: 'विश्वसनीयता: 94%', cropLabel: 'कपास की फसल',
+    recAction: 'अनुशंसित कार्रवाई', proceedSpray: 'अभी स्प्रे करें',
+    sprayStep1: 'खेत मैप करें', sprayStep2: 'AI जोखिम क्षेत्र', sprayStep3: 'मौसम जाँच', sprayStep4: 'ड्रोन स्प्रे',
+    sprayPlan: 'AI स्प्रे योजना',
+    pesticide: 'कीटनाशक', quantity: 'मात्रा', bestTime: 'सबसे अच्छा समय', areaToSpray: 'स्प्रे क्षेत्र',
+    weatherWarn: '4 घंटे में बारिश। अभी स्प्रे करें या 2 दिन इंतजार करें',
+    startDrone: 'ड्रोन स्प्रे शुरू करें',
+    sprayHistory: 'स्प्रे इतिहास',
+    animalStep1: 'ड्रोन गश्त करता है', animalStep2: 'कैमरा जानवर पहचानता है', animalStep3: 'तुरंत अलर्ट',
+    animalDetected: 'सेक्शन B में बकरियाँ!', animalCount: '3 बकरियाँ · उत्तर क्षेत्र',
+    soundAlert: 'ध्वनि अलर्ट', callMe: 'मुझे कॉल करें',
+    recentAlerts: 'हाल के अलर्ट',
+    monitorStep1: 'ड्रोन खेत स्कैन करता है', monitorStep2: 'NDVI स्वास्थ्य नक्शा', monitorStep3: 'रंग-कोडेड अलर्ट',
+    ndviMap: 'NDVI नक्शा · लाइव',
+    sectionA: 'सेक्शन A', sectionB: 'सेक्शन B', sectionC: 'सेक्शन C', sectionD: 'सेक्शन D',
+    startMonitor: 'लाइव निगरानी शुरू करें',
+    insightTitle: 'अगले 30 दिनों का कीट जोखिम',
+    upcomingRisks: 'आगामी जोखिम और बचाव',
+    scheduleNow: 'अभी बचाव शेड्यूल करें',
+    newHere: 'नए हैं?', signUpNow: 'साइन अप करें',
+  },
+  mr: {
+    tagline: 'भारताचा नंबर 1 स्मार्ट शेती अ‍ॅप',
+    signup: 'साइन अप', login: 'लॉगिन',
+    trusted: 'विश्वास ठेवतात', farmers: '1,00,000+ शेतकरी',
+    welcomeBack: 'पुन्हा स्वागत!', welcomeSub: 'SkyFarm खात्यात लॉगिन करा',
+    phone: 'मोबाईल नंबर', phonePlaceholder: '9876543210',
+    otpLogin: 'OTP लॉगिन (शिफारस केलेले)', otpSub: 'फोनवर OTP मिळेल',
+    sendOtp: 'OTP पाठवा', orText: 'किंवा',
+    google: 'Google ने सुरू ठेवा',
+    forgotPwd: 'पासवर्ड विसरलात?',
+    safeData: 'तुमचा डेटा सुरक्षित आहे',
+    enterOtp: 'OTP टाका', otpSent: '+91 98765 43210 वर OTP पाठवला',
+    verifyOtp: 'OTP सत्यापित करा',
+    resendOtp: 'OTP पुन्हा पाठवा',
+    profileTitle: 'शेतकरी प्रोफाइल पूर्ण करा',
+    profileSub: 'सुरुवात करण्यासाठी माहिती भरा',
+    fullName: 'पूर्ण नाव', namePH: 'उदा. रमेश कुमार',
+    phoneNum: 'मोबाईल नंबर',
+    location: 'स्थान (गाव, जिल्हा, राज्य)',
+    farmSize: 'शेताचा आकार (एकरात)', farmPH: 'उदा. 5.5',
+    mainCrops: 'मुख्य पिके (सर्व निवडा)',
+    soilType: 'माती प्रकार', irrigation: 'सिंचन प्रकार',
+    pestHistory: 'मागील कीड समस्या',
+    saveProfile: 'जतन करा आणि पुढे जा',
+    namaste: 'नमस्कार,', weatherLabel: 'अंशतः ढगाळ',
+    farmHealth: 'शेत आरोग्य गुण', healthy: 'निरोगी!',
+    mainFeatures: 'मुख्य वैशिष्ट्ये',
+    f1: 'AI कीड ओळख', f1s: 'AI ने तात्काळ कीड ओळखा',
+    f2: 'स्मार्ट ड्रोन स्प्रे', f2s: 'बाधित भागावर अचूक फवारणी',
+    f3: 'प्राणी घुसखोरी अलर्ट', f3s: 'प्राण्यांपासून पीक वाचवा',
+    f4: 'रिअल-टाइम पीक निगराणी', f4s: 'शेताचा थेट आरोग्य नकाशा',
+    f5: 'कीड अंदाज', f5s: '30 दिवसांचा कीड अंदाज',
+    open: 'उघडा →',
+    home: 'होम', settings: 'सेटिंग्ज', myLogs: 'नोंदी', help: 'मदत', profile: 'प्रोफाइल',
+    howItWorks: 'हे कसे कार्य करते',
+    pestStep1: 'फोटो घ्या / अपलोड करा', pestStep2: 'AI कीड विश्लेषण', pestStep3: 'उपचार योजना मिळवा',
+    takePhoto: 'फोटो घ्या', uploadPhoto: 'अपलोड करा', connectDrone: 'ड्रोन जोडा',
+    detected: 'गुलाबी बोलवर्म आढळला!', infest: '65% संसर्ग',
+    confidence: 'आत्मविश्वास: 94%', cropLabel: 'कापूस पीक',
+    recAction: 'शिफारस केलेली कृती', proceedSpray: 'आत्ता फवारणी करा',
+    sprayStep1: 'शेत नकाशा तयार करा', sprayStep2: 'AI धोका क्षेत्र', sprayStep3: 'हवामान तपासणी', sprayStep4: 'ड्रोन फवारणी',
+    sprayPlan: 'AI फवारणी योजना',
+    pesticide: 'कीटकनाशक', quantity: 'प्रमाण', bestTime: 'सर्वोत्तम वेळ', areaToSpray: 'फवारणी क्षेत्र',
+    weatherWarn: '4 तासांत पाऊस. आत्ता फवारणी करा किंवा 2 दिवस थांबा',
+    startDrone: 'ड्रोन फवारणी सुरू करा',
+    sprayHistory: 'फवारणी इतिहास',
+    animalStep1: 'ड्रोन गस्त घालतो', animalStep2: 'कॅमेरा प्राणी ओळखतो', animalStep3: 'तात्काळ अलर्ट',
+    animalDetected: 'विभाग B मध्ये शेळ्या!', animalCount: '3 शेळ्या · उत्तर क्षेत्र',
+    soundAlert: 'ध्वनी अलर्ट', callMe: 'मला कॉल करा',
+    recentAlerts: 'अलीकडील अलर्ट',
+    monitorStep1: 'ड्रोन शेत स्कॅन करतो', monitorStep2: 'NDVI आरोग्य नकाशा', monitorStep3: 'रंग-कोडेड अलर्ट',
+    ndviMap: 'NDVI नकाशा · थेट',
+    sectionA: 'विभाग A', sectionB: 'विभाग B', sectionC: 'विभाग C', sectionD: 'विभाग D',
+    startMonitor: 'थेट निगराणी सुरू करा',
+    insightTitle: 'पुढील 30 दिवसांचा कीड जोखीम',
+    upcomingRisks: 'आगामी जोखीम आणि प्रतिबंध',
+    scheduleNow: 'आत्ता प्रतिबंध शेड्यूल करा',
+    newHere: 'नवीन आहात?', signUpNow: 'साइन अप करा',
+  },
+};
+
+const LOGO = '/images/skyfarm-logo-transparent.png';
+
+const Logo = ({ size = 56 }: { size?: number }) => (
+  <img src={LOGO} alt="SkyFarm" style={{ width: size, height: size, objectFit: 'contain', display: 'block' }} />
+);
+
+const LangToggle = ({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) => (
+  <div style={{ display: 'flex', alignItems: 'center', borderRadius: 999, gap: 2, padding: 3, background: 'rgba(255,255,255,0.2)' }}>
+    {(['en', 'hi', 'mr'] as Lang[]).map((l) => (
+      <button key={l} onClick={() => setLang(l)} style={{
+        padding: '2px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700,
+        background: lang === l ? '#F4C430' : 'transparent',
+        color: lang === l ? '#0F3D1E' : 'white',
+        transition: 'all 0.15s',
+      }}>{l === 'en' ? 'EN' : l === 'hi' ? 'हि' : 'म'}</button>
+    ))}
+  </div>
+);
+
+const BottomNav = ({ active, setScreen, t }: { active: string; setScreen: (s: Screen) => void; t: Record<string, string> }) => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '8px 4px', background: 'white', borderTop: '1px solid #E8E0D0', boxShadow: '0 -4px 20px rgba(0,0,0,0.08)' }}>
+    {[
+      { icon: '🏠', key: 'home', screen: 'dashboard' as Screen },
+      { icon: '⚙️', key: 'settings', screen: 'dashboard' as Screen },
+      { icon: '📋', key: 'myLogs', screen: 'dashboard' as Screen },
+      { icon: '❓', key: 'help', screen: 'dashboard' as Screen },
+      { icon: '👤', key: 'profile', screen: 'profile' as Screen },
+    ].map((item) => (
+      <button key={item.key} onClick={() => setScreen(item.screen)} style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '4px 8px',
+        borderRadius: 12, background: active === item.key ? 'rgba(30,107,58,0.1)' : 'transparent', minWidth: 52,
+      }}>
+        <span style={{ fontSize: 22 }}>{item.icon}</span>
+        <span style={{ fontSize: 11, fontWeight: 600, color: active === item.key ? '#1E6B3A' : '#8B5A2B' }}>{t[item.key]}</span>
+      </button>
+    ))}
+  </div>
+);
+
+const BackBtn = ({ onClick }: { onClick: () => void }) => (
+  <button onClick={onClick} style={{
+    width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'rgba(255,255,255,0.25)', color: 'white', fontSize: 16, fontWeight: 700, flexShrink: 0,
+  }}>←</button>
+);
+
+const FeatureHeader = ({ title, color, onBack, lang, setLang }: { title: string; color: string; onBack: () => void; lang: Lang; setLang: (l: Lang) => void }) => (
+  <div style={{ padding: '40px 16px 16px', background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <BackBtn onClick={onBack} />
+      <p style={{ flex: 1, fontSize: 15, fontWeight: 700, color: 'white' }}>{title}</p>
+      <LangToggle lang={lang} setLang={setLang} />
+    </div>
+  </div>
+);
+
+// ─── SCREEN: LANDING ────────────────────────────────────────────────────────
+
+function LandingScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  return (
+    <div style={{ background: 'linear-gradient(180deg, #0F3D1E 0%, #1E6B3A 40%, #2E8B57 100%)', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '48px 20px 8px' }}>
+        <LangToggle lang={lang} setLang={setLang} />
+      </div>
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', textAlign: 'center' }}>
+        <span style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 20, background: 'rgba(244,196,48,0.2)', color: '#F4C430', border: '1px solid rgba(244,196,48,0.4)', display: 'inline-block' }}>
+          🌾 {t.tagline}
+        </span>
+
+        <Logo size={280} />
+
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: 'white', lineHeight: 1.3, margin: '12px 0 4px', textShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
+          Smart Pest Control &<br />Precision Spraying
+        </h1>
+        <p style={{ fontSize: 14, fontWeight: 600, color: 'rgba(245,240,232,0.85)', marginBottom: 32 }}>for Indian Farmers · भारतीय किसानों के लिए</p>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 320 }}>
+          <button onClick={() => setScreen('profile')} style={{
+            padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 17,
+            background: '#F4C430', color: '#0F3D1E', boxShadow: '0 6px 24px rgba(244,196,48,0.4)',
+          }}>{t.signup}</button>
+          <button onClick={() => setScreen('login')} style={{
+            padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 17,
+            background: 'rgba(255,255,255,0.15)', color: 'white', border: '2px solid rgba(255,255,255,0.4)',
+          }}>{t.login}</button>
+        </div>
+      </div>
+
+      <p style={{ textAlign: 'center', fontSize: 12, color: 'rgba(245,240,232,0.65)', paddingBottom: 32 }}>
+        ✓ {t.trusted} <strong style={{ color: '#F4C430' }}>{t.farmers}</strong>
+      </p>
+    </div>
+  );
+}
+
+// ─── SCREEN: LOGIN ──────────────────────────────────────────────────────────
+
+function LoginScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: 'linear-gradient(135deg, #1E6B3A 0%, #2E8B57 60%, #81D4FA 100%)', borderRadius: '0 0 28px 28px', padding: '40px 20px 20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <BackBtn onClick={() => setScreen('landing')} />
+          <Logo size={52} />
+          <LangToggle lang={lang} setLang={setLang} />
+        </div>
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: 'white' }}>{t.welcomeBack}</h1>
+        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>{t.welcomeSub}</p>
+      </div>
+
+      <div style={{ flex: 1, padding: '20px 20px 0' }}>
+        <div style={{ display: 'flex', background: '#E8E0D0', borderRadius: 16, marginBottom: 20, padding: 3, gap: 3 }}>
+          {(['login', 'signup'] as const).map((tb) => (
+            <button key={tb} onClick={() => tb === 'signup' ? setScreen('profile') : undefined}
+              style={{ flex: 1, padding: '12px 0', borderRadius: 13, fontSize: 14, fontWeight: 700, background: tb === 'login' ? '#1E6B3A' : 'transparent', color: tb === 'login' ? 'white' : '#8B5A2B' }}>
+              {t[tb]}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            📱 {t.phone}
+          </label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', borderRadius: 12, border: '2px solid #2E8B57', background: 'white', fontWeight: 700, fontSize: 14, color: '#1E6B3A', minWidth: 76 }}>
+              🇮🇳 +91
+            </div>
+            <input type="tel" placeholder={t.phonePlaceholder} style={{ flex: 1, padding: '14px 16px', borderRadius: 12, border: '2px solid #2E8B57', fontSize: 16, fontWeight: 500, outline: 'none', background: 'white', color: '#0F3D1E' }} />
+          </div>
+        </div>
+
+        <div style={{ background: 'rgba(30,107,58,0.08)', border: '1px dashed #2E8B57', borderRadius: 12, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <div>
+            <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>{t.otpLogin}</p>
+            <p style={{ fontSize: 11, color: '#8B5A2B', marginTop: 2 }}>{t.otpSub}</p>
+          </div>
+          <div style={{ width: 48, height: 24, borderRadius: 12, background: '#1E6B3A', display: 'flex', alignItems: 'center', padding: '0 3px' }}>
+            <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'white', marginLeft: 'auto', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }} />
+          </div>
+        </div>
+
+        <button onClick={() => setScreen('otp')} style={{ width: '100%', padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 16, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 20px rgba(30,107,58,0.4)', marginBottom: 16 }}>
+          {t.sendOtp}
+        </button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+          <div style={{ flex: 1, height: 1, background: '#D0C8B8' }} />
+          <span style={{ fontSize: 12, color: '#8B5A2B' }}>{t.orText}</span>
+          <div style={{ flex: 1, height: 1, background: '#D0C8B8' }} />
+        </div>
+
+        <button style={{ width: '100%', padding: '14px 0', borderRadius: 20, fontWeight: 700, fontSize: 14, background: 'white', color: '#333', border: '2px solid #E8E0D0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 16 }}>
+          <svg viewBox="0 0 24 24" style={{ width: 20, height: 20 }}>
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+          </svg>
+          {t.google}
+        </button>
+
+        <p style={{ textAlign: 'center', fontSize: 13, color: '#8B5A2B' }}>
+          {t.newHere}{' '}
+          <button onClick={() => setScreen('profile')} style={{ fontWeight: 700, color: '#1E6B3A', fontSize: 13 }}>{t.signUpNow}</button>
+        </p>
+      </div>
+
+      <div style={{ padding: '16px 20px 24px' }}>
+        <div style={{ background: 'rgba(244,196,48,0.15)', border: '1px solid rgba(244,196,48,0.4)', borderRadius: 16, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 22 }}>🔒</span>
+          <p style={{ fontSize: 12, fontWeight: 600, color: '#1E6B3A' }}>{t.safeData}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: OTP ─────────────────────────────────────────────────────────────
+
+function OtpScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: 'linear-gradient(135deg, #1E6B3A, #2E8B57)', borderRadius: '0 0 28px 28px', padding: '40px 20px 20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <BackBtn onClick={() => setScreen('login')} />
+          <Logo size={48} />
+          <LangToggle lang={lang} setLang={setLang} />
+        </div>
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: 'white' }}>{t.enterOtp}</h1>
+        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', marginTop: 4 }}>{t.otpSent}</p>
+      </div>
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 24px' }}>
+        <div style={{ fontSize: 64, marginBottom: 32 }}>📲</div>
+        <div style={{ display: 'flex', gap: 16, marginBottom: 32 }}>
+          {[0, 1, 2, 3].map((i) => (
+            <input key={i} type="tel" maxLength={1} style={{ width: 64, height: 64, borderRadius: 16, textAlign: 'center', fontSize: 24, fontWeight: 900, border: '2px solid #D0C8B8', background: 'white', color: '#0F3D1E', outline: 'none' }} />
+          ))}
+        </div>
+        <button onClick={() => setScreen('dashboard')} style={{ width: '100%', padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 16, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 20px rgba(30,107,58,0.4)', marginBottom: 16 }}>
+          {t.verifyOtp}
+        </button>
+        <button style={{ fontSize: 13, fontWeight: 600, color: '#2E8B57' }}>{t.resendOtp}</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: PROFILE ─────────────────────────────────────────────────────────
+
+function ProfileScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  const [selCrops, setSelCrops] = useState(['Rice 🌾', 'Cotton 🤍']);
+  const [selPests, setSelPests] = useState(['Pink Bollworm', 'Aphids']);
+  const crops = ['Rice 🌾', 'Wheat 🌿', 'Cotton 🤍', 'Sugarcane 🎋', 'Maize 🌽', 'Pulses 🫘', 'Vegetables 🥬', 'Mustard 🌻'];
+  const pests = ['Pink Bollworm', 'Stem Borer', 'Whitefly', 'Aphids', 'Army Worm', 'Thrips'];
+
+  const inp = (label: string, ph: string, icon: string) => (
+    <div key={label}>
+      <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>{icon} {label}</label>
+      <input placeholder={ph} style={{ width: '100%', padding: '14px 16px', borderRadius: 12, border: '2px solid #2E8B57', fontSize: 15, outline: 'none', background: 'white', color: '#0F3D1E' }} />
+    </div>
+  );
+
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: 'linear-gradient(135deg, #1E6B3A, #2E8B57)', padding: '40px 20px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <BackBtn onClick={() => setScreen('landing')} />
+          <LangToggle lang={lang} setLang={setLang} />
+        </div>
+        <h1 style={{ fontSize: 20, fontWeight: 800, color: 'white' }}>{t.profileTitle}</h1>
+        <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2, marginBottom: 12 }}>{t.profileSub}</p>
+        <div style={{ height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.2)' }}>
+          <div style={{ height: '100%', width: '65%', borderRadius: 5, background: '#F4C430' }} />
+        </div>
+        <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>65% complete</p>
+      </div>
+
+      <div style={{ flex: 1, padding: '16px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {inp(t.fullName, t.namePH, '👤')}
+        {inp(t.phoneNum, '9876543210', '📱')}
+        {inp(t.location, 'Nagpur, Maharashtra', '📍')}
+        {inp(t.farmSize, t.farmPH, '📐')}
+
+        <div>
+          <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>🌾 {t.mainCrops}</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {crops.map((c) => (
+              <button key={c} onClick={() => setSelCrops((p) => p.includes(c) ? p.filter((x) => x !== c) : [...p, c])} style={{
+                padding: '8px 12px', borderRadius: 999, fontSize: 13, fontWeight: 600,
+                background: selCrops.includes(c) ? '#1E6B3A' : 'white',
+                color: selCrops.includes(c) ? 'white' : '#1E6B3A',
+                border: `1.5px solid ${selCrops.includes(c) ? '#1E6B3A' : '#D0C8B8'}`,
+              }}>{c}</button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          {[{ label: t.soilType, icon: '🌱', opts: ['Black / काली', 'Loamy / दोमट', 'Sandy / रेतीली'] },
+            { label: t.irrigation, icon: '💧', opts: ['Canal / नहर', 'Drip / ड्रिप', 'Rainfed / वर्षा'] }].map((f) => (
+            <div key={f.label}>
+              <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'block', marginBottom: 6 }}>{f.icon} {f.label}</label>
+              <select style={{ width: '100%', padding: '12px', borderRadius: 12, border: '1.5px solid #D0C8B8', fontSize: 13, color: '#1E6B3A', background: 'white' }}>
+                {f.opts.map((o) => <option key={o}>{o}</option>)}
+              </select>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>🦟 {t.pestHistory}</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {pests.map((p) => (
+              <button key={p} onClick={() => setSelPests((prev) => prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p])} style={{
+                padding: '8px 12px', borderRadius: 999, fontSize: 13, fontWeight: 600,
+                background: selPests.includes(p) ? '#D32F2F' : 'white',
+                color: selPests.includes(p) ? 'white' : '#D32F2F',
+                border: `1.5px solid ${selPests.includes(p) ? '#D32F2F' : '#FFCDD2'}`,
+              }}>{p}</button>
+            ))}
+          </div>
+        </div>
+
+        <button onClick={() => setScreen('dashboard')} style={{ width: '100%', padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 16, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 20px rgba(30,107,58,0.4)', marginBottom: 8 }}>
+          {t.saveProfile} →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: DASHBOARD ───────────────────────────────────────────────────────
+
+function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  const features: { icon: string; key: string; descKey: string; screen: Screen; color: string; alert?: string }[] = [
+    { icon: '🔍', key: 'f1', descKey: 'f1s', screen: 'pest', color: '#1E6B3A' },
+    { icon: '🚁', key: 'f2', descKey: 'f2s', screen: 'spray', color: '#0277BD' },
+    { icon: '🐄', key: 'f3', descKey: 'f3s', screen: 'animal', color: '#E65100', alert: '1 Alert' },
+    { icon: '📡', key: 'f4', descKey: 'f4s', screen: 'monitor', color: '#558B2F' },
+    { icon: '📊', key: 'f5', descKey: 'f5s', screen: 'insights', color: '#6A1B9A', alert: 'High Risk' },
+  ];
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: 'linear-gradient(135deg, #1E6B3A, #2E8B57)', padding: '40px 16px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Logo size={44} />
+            <div>
+              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)' }}>{t.namaste}</p>
+              <p style={{ fontSize: 15, fontWeight: 700, color: 'white' }}>Ramesh Kumar 👋</p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <LangToggle lang={lang} setLang={setLang} />
+            <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>👨‍🌾</div>
+          </div>
+        </div>
+        <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 16, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 24 }}>⛅</span>
+            <div>
+              <p style={{ fontSize: 14, fontWeight: 700, color: 'white' }}>32°C · {t.weatherLabel}</p>
+              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>Nagpur, Maharashtra</p>
+            </div>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>Humidity</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: 'white' }}>68% 💧</p>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: '12px 16px 0' }}>
+        <div style={{ background: 'linear-gradient(135deg, #1E6B3A, #2E8B57)', borderRadius: 20, padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 16px rgba(30,107,58,0.3)' }}>
+          <div>
+            <p style={{ fontWeight: 700, fontSize: 15, color: 'white' }}>{t.farmHealth}</p>
+            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>{t.healthy}</p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#F4C430', color: '#0F3D1E' }}>5.5 Acres</span>
+              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,0.2)', color: 'white' }}>Cotton + Rice</span>
+            </div>
+          </div>
+          <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', border: '4px solid rgba(255,255,255,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+            <p style={{ fontSize: 20, fontWeight: 900, color: 'white', lineHeight: 1 }}>87</p>
+            <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.8)' }}>Score</p>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ flex: 1, padding: '12px 16px 0', overflowY: 'auto' }}>
+        <p style={{ fontSize: 15, fontWeight: 700, color: '#1E6B3A', marginBottom: 12 }}>{t.mainFeatures}</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 80 }}>
+          {features.map((f) => (
+            <button key={f.key} onClick={() => setScreen(f.screen)} style={{
+              background: 'white', borderRadius: 20, padding: '14px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              boxShadow: '0 2px 12px rgba(0,0,0,0.06)', textAlign: 'left', width: '100%',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 56, height: 56, borderRadius: 16, background: `${f.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0 }}>{f.icon}</div>
+                <div>
+                  <p style={{ fontSize: 14, fontWeight: 700, color: '#0F3D1E' }}>{t[f.key]}</p>
+                  <p style={{ fontSize: 12, color: '#8B5A2B', marginTop: 2 }}>{t[f.descKey]}</p>
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                {f.alert && <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: `${f.color}18`, color: f.color }}>{f.alert}</span>}
+                <span style={{ padding: '6px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, background: f.color, color: 'white' }}>{t.open}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ position: 'sticky', bottom: 0 }}>
+        <BottomNav active="home" setScreen={setScreen} t={t} />
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: PEST DETECTION ──────────────────────────────────────────────────
+
+function PestScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <FeatureHeader title={t.f1} color="#1E6B3A" onBack={() => setScreen('dashboard')} lang={lang} setLang={setLang} />
+      <div style={{ flex: 1, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 80 }}>
+        <div style={{ background: 'white', borderRadius: 20, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', marginBottom: 12 }}>📖 {t.howItWorks}</p>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {[{ n: '1', icon: '📸', label: t.pestStep1 }, { n: '2', icon: '🤖', label: t.pestStep2 }, { n: '3', icon: '💊', label: t.pestStep3 }].map((s) => (
+              <div key={s.n} style={{ flex: 1, background: 'rgba(30,107,58,0.06)', borderRadius: 12, padding: '10px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
+                <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#1E6B3A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 900, color: 'white' }}>{s.n}</div>
+                <span style={{ fontSize: 22 }}>{s.icon}</span>
+                <p style={{ fontSize: 11, fontWeight: 600, color: '#0F3D1E' }}>{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+          {[{ icon: '📷', label: t.takePhoto, color: '#1E6B3A' }, { icon: '📁', label: t.uploadPhoto, color: '#0277BD' }, { icon: '🚁', label: t.connectDrone, color: '#E65100' }].map((o) => (
+            <button key={o.label} style={{ padding: '14px 4px', borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: 'white', border: `2px solid ${o.color}` }}>
+              <span style={{ fontSize: 28 }}>{o.icon}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: o.color }}>{o.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div style={{ background: 'white', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <div style={{ height: 176, background: 'linear-gradient(135deg, #e8f5e9, #c8e6c9)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
+              <p style={{ fontSize: 13, color: '#1E6B3A', fontWeight: 500 }}>Cotton Leaf Sample</p>
+            </div>
+            <div style={{ position: 'absolute', top: 40, left: 80, width: 48, height: 48, borderRadius: '50%', border: '2px dashed #D32F2F', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(211,47,47,0.1)', fontSize: 18 }}>🐛</div>
+            <div style={{ position: 'absolute', bottom: 40, right: 56, width: 40, height: 40, borderRadius: '50%', border: '2px dashed #D32F2F', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(211,47,47,0.1)', fontSize: 16 }}>🐛</div>
+            <span style={{ position: 'absolute', top: 8, right: 8, padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#D32F2F', color: 'white' }}>AI Scanning…</span>
+          </div>
+          <div style={{ padding: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <p style={{ fontWeight: 900, fontSize: 15, color: '#D32F2F' }}>⚠️ {t.detected}</p>
+              <span style={{ padding: '4px 8px', borderRadius: 8, fontSize: 11, fontWeight: 700, background: 'rgba(211,47,47,0.1)', color: '#D32F2F' }}>{t.infest}</span>
+            </div>
+            <div style={{ height: 8, borderRadius: 4, background: '#FFCDD2', marginBottom: 12 }}>
+              <div style={{ width: '65%', height: '100%', borderRadius: 4, background: 'linear-gradient(90deg, #F4C430, #D32F2F)' }} />
+            </div>
+            <div style={{ background: 'rgba(244,196,48,0.1)', border: '1px solid rgba(244,196,48,0.3)', borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
+              <p style={{ fontSize: 11, fontWeight: 700, color: '#8B5A2B', marginBottom: 4 }}>🌿 {t.recAction}</p>
+              <p style={{ fontSize: 13, fontWeight: 600, color: '#0F3D1E' }}>Neem Spray (Azadirachtin 1500 ppm) — 2ml/L</p>
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(30,107,58,0.1)', color: '#1E6B3A' }}>🎯 {t.confidence}</span>
+              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(2,119,189,0.1)', color: '#0277BD' }}>🌿 {t.cropLabel}</span>
+            </div>
+            <button onClick={() => setScreen('spray')} style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 14, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 16px rgba(30,107,58,0.35)' }}>
+              🚁 {t.proceedSpray}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div style={{ position: 'sticky', bottom: 0 }}><BottomNav active="home" setScreen={setScreen} t={t} /></div>
+    </div>
+  );
+}
+
+// ─── SCREEN: SPRAY ───────────────────────────────────────────────────────────
+
+function SprayScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <FeatureHeader title={t.f2} color="#0277BD" onBack={() => setScreen('dashboard')} lang={lang} setLang={setLang} />
+      <div style={{ flex: 1, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 80 }}>
+        <div style={{ background: 'white', borderRadius: 20, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: '#0277BD', marginBottom: 12 }}>📖 {t.howItWorks}</p>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {[{ n: '1', icon: '🗺️', label: t.sprayStep1 }, { n: '2', icon: '🤖', label: t.sprayStep2 }, { n: '3', icon: '🌤️', label: t.sprayStep3 }, { n: '4', icon: '🚁', label: t.sprayStep4 }].map((s) => (
+              <div key={s.n} style={{ flex: 1, background: 'rgba(2,119,189,0.06)', borderRadius: 12, padding: '8px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
+                <div style={{ width: 22, height: 22, borderRadius: '50%', background: '#0277BD', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 900, color: 'white' }}>{s.n}</div>
+                <span style={{ fontSize: 18 }}>{s.icon}</span>
+                <p style={{ fontSize: 10, fontWeight: 600, color: '#0F3D1E' }}>{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ background: 'white', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <div style={{ height: 176, background: 'linear-gradient(135deg, #c8e6c9, #a5d6a7)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+            <div style={{ textAlign: 'center' }}>
+              <p style={{ fontSize: 40, marginBottom: 8 }}>🗺️</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>Field Aerial Map</p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'center' }}>
+                <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#D32F2F', color: 'white' }}>🔴 High Risk</span>
+                <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#2E8B57', color: 'white' }}>🟢 Healthy</span>
+              </div>
+            </div>
+          </div>
+          <div style={{ padding: 16 }}>
+            <div style={{ background: 'rgba(2,119,189,0.08)', border: '1px solid #B3E5FC', borderRadius: 12, padding: 12, marginBottom: 12 }}>
+              <p style={{ fontSize: 13, fontWeight: 700, color: '#0277BD', marginBottom: 8 }}>🧪 {t.sprayPlan}</p>
+              {[{ k: t.pesticide, v: 'Chlorpyrifos 20% EC' }, { k: t.quantity, v: '2.5 ml / liter' }, { k: t.bestTime, v: 'Early morning 6–8 AM' }, { k: t.areaToSpray, v: '2.3 Acres (40% field)' }].map((r) => (
+                <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0', fontSize: 12 }}>
+                  <span style={{ color: '#8B5A2B' }}>{r.k}</span>
+                  <span style={{ fontWeight: 700, color: '#0F3D1E' }}>{r.v}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: 'rgba(244,196,48,0.12)', border: '1px solid rgba(244,196,48,0.4)', borderRadius: 12, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <span style={{ fontSize: 22 }}>⛅</span>
+              <p style={{ fontSize: 12, color: '#8B5A2B' }}>⚠️ {t.weatherWarn}</p>
+            </div>
+            <button style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 15, background: '#0277BD', color: 'white', boxShadow: '0 4px 16px rgba(2,119,189,0.4)' }}>
+              🚁 {t.startDrone}
+            </button>
+          </div>
+        </div>
+
+        <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>📋 {t.sprayHistory}</p>
+        {[{ date: 'Mar 28', crop: 'Cotton', area: '2.5 ac' }, { date: 'Mar 22', crop: 'Rice', area: '1.8 ac' }].map((l) => (
+          <div key={l.date} style={{ background: 'white', borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 24 }}>🚁</span>
+              <div>
+                <p style={{ fontSize: 13, fontWeight: 600, color: '#0F3D1E' }}>{l.crop} · {l.area}</p>
+                <p style={{ fontSize: 11, color: '#8B5A2B' }}>{l.date}</p>
+              </div>
+            </div>
+            <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(46,139,87,0.12)', color: '#2E8B57' }}>✓ Done</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ position: 'sticky', bottom: 0 }}><BottomNav active="home" setScreen={setScreen} t={t} /></div>
+    </div>
+  );
+}
+
+// ─── SCREEN: ANIMAL ──────────────────────────────────────────────────────────
+
+function AnimalScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <FeatureHeader title={t.f3} color="#E65100" onBack={() => setScreen('dashboard')} lang={lang} setLang={setLang} />
+      <div style={{ flex: 1, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 80 }}>
+        <div style={{ background: 'white', borderRadius: 20, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: '#E65100', marginBottom: 12 }}>📖 {t.howItWorks}</p>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {[{ n: '1', icon: '🚁', label: t.animalStep1 }, { n: '2', icon: '👁️', label: t.animalStep2 }, { n: '3', icon: '🔔', label: t.animalStep3 }].map((s) => (
+              <div key={s.n} style={{ flex: 1, background: 'rgba(230,81,0,0.06)', borderRadius: 12, padding: '10px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
+                <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#E65100', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 900, color: 'white' }}>{s.n}</div>
+                <span style={{ fontSize: 22 }}>{s.icon}</span>
+                <p style={{ fontSize: 11, fontWeight: 600, color: '#0F3D1E' }}>{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ background: 'white', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <div style={{ height: 176, background: 'linear-gradient(135deg, #e8f5e9, #dcedc8)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 48, marginBottom: 8 }}>🐐🐐🐐</div>
+              <p style={{ fontSize: 14, fontWeight: 700, color: '#E65100' }}>⚠️ {t.animalDetected}</p>
+              <p style={{ fontSize: 12, color: '#8B5A2B', marginTop: 4 }}>{t.animalCount}</p>
+            </div>
+            <span style={{ position: 'absolute', top: 8, right: 8, padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#D32F2F', color: 'white' }}>🔴 LIVE</span>
+          </div>
+          <div style={{ padding: 16 }}>
+            <div style={{ background: 'rgba(211,47,47,0.06)', border: '1.5px solid #FFCDD2', borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
+              <p style={{ fontWeight: 700, fontSize: 14, color: '#D32F2F', marginBottom: 2 }}>🐐 {t.animalDetected}</p>
+              <p style={{ fontSize: 12, color: '#8B5A2B' }}>{t.animalCount}</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 0 }}>
+              <button style={{ padding: '14px 0', borderRadius: 14, fontWeight: 700, fontSize: 14, background: '#D32F2F', color: 'white' }}>🔔 {t.soundAlert}</button>
+              <button style={{ padding: '14px 0', borderRadius: 14, fontWeight: 700, fontSize: 14, background: '#E65100', color: 'white' }}>📲 {t.callMe}</button>
+            </div>
+          </div>
+        </div>
+
+        <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>🕐 {t.recentAlerts}</p>
+        {[{ a: '🐐 Goat (3)', loc: 'Section B', time: '2 min ago', c: '#D32F2F' }, { a: '🐄 Cattle (1)', loc: 'Section D', time: '1 hr ago', c: '#E65100' }, { a: '🐗 Wild boar', loc: 'Section A', time: '3 hrs ago', c: '#D32F2F' }].map((item, i) => (
+          <div key={i} style={{ background: 'white', borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderLeft: `4px solid ${item.c}` }}>
+            <div>
+              <p style={{ fontSize: 13, fontWeight: 600, color: '#0F3D1E' }}>{item.a}</p>
+              <p style={{ fontSize: 11, color: '#8B5A2B' }}>📍 {item.loc}</p>
+            </div>
+            <p style={{ fontSize: 11, color: '#8B5A2B' }}>{item.time}</p>
+          </div>
+        ))}
+      </div>
+      <div style={{ position: 'sticky', bottom: 0 }}><BottomNav active="home" setScreen={setScreen} t={t} /></div>
+    </div>
+  );
+}
+
+// ─── SCREEN: MONITOR ─────────────────────────────────────────────────────────
+
+function MonitorScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  const zones = [
+    { id: 'A', label: t.sectionA, crop: 'Cotton', health: 88, color: '#2E8B57', status: '🟢' },
+    { id: 'B', label: t.sectionB, crop: 'Cotton', health: 52, color: '#E65100', status: '🟡' },
+    { id: 'C', label: t.sectionC, crop: 'Rice', health: 91, color: '#1E6B3A', status: '🟢' },
+    { id: 'D', label: t.sectionD, crop: 'Rice', health: 35, color: '#D32F2F', status: '🔴' },
+  ];
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <FeatureHeader title={t.f4} color="#558B2F" onBack={() => setScreen('dashboard')} lang={lang} setLang={setLang} />
+      <div style={{ flex: 1, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 80 }}>
+        <div style={{ background: 'white', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <div style={{ height: 176, background: 'linear-gradient(135deg, #e8f5e9, #a5d6a7)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', padding: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, width: '100%' }}>
+              {zones.map((z) => (
+                <div key={z.id} style={{ background: `${z.color}22`, border: `1px solid ${z.color}44`, borderRadius: 12, padding: '10px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                  <p style={{ fontSize: 18 }}>{z.status}</p>
+                  <p style={{ fontSize: 12, fontWeight: 700, color: z.color }}>{z.label}</p>
+                  <p style={{ fontSize: 13, fontWeight: 900, color: z.color }}>{z.health}%</p>
+                </div>
+              ))}
+            </div>
+            <span style={{ position: 'absolute', top: 8, right: 8, padding: '4px 10px', borderRadius: 999, fontSize: 10, fontWeight: 700, background: 'rgba(0,0,0,0.55)', color: 'white' }}>📡 {t.ndviMap}</span>
+          </div>
+          <div style={{ padding: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+              {zones.map((z) => (
+                <div key={z.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <p style={{ fontSize: 11, fontWeight: 600, color: z.color, minWidth: 88 }}>{z.label} · {z.crop}</p>
+                  <div style={{ flex: 1, height: 10, borderRadius: 5, background: '#F5F0E8' }}>
+                    <div style={{ width: `${z.health}%`, height: '100%', borderRadius: 5, background: z.color }} />
+                  </div>
+                  <p style={{ fontSize: 12, fontWeight: 900, color: z.color, minWidth: 32, textAlign: 'right' }}>{z.health}%</p>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: 'rgba(211,47,47,0.06)', border: '1.5px solid #FFCDD2', borderRadius: 12, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <span style={{ fontSize: 20 }}>🚨</span>
+              <p style={{ fontSize: 12, fontWeight: 600, color: '#D32F2F' }}>{t.sectionD} needs urgent attention!</p>
+            </div>
+            <button style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 15, background: '#558B2F', color: 'white', boxShadow: '0 4px 16px rgba(85,139,47,0.35)' }}>
+              📡 {t.startMonitor}
+            </button>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+          {[{ icon: '🌡️', label: 'Temp', val: '32°C' }, { icon: '💧', label: 'Moisture', val: '68%' }, { icon: '🌿', label: 'NDVI', val: '0.72' }].map((s) => (
+            <div key={s.label} style={{ background: 'white', borderRadius: 16, padding: '12px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+              <span style={{ fontSize: 24, marginBottom: 4 }}>{s.icon}</span>
+              <p style={{ fontSize: 16, fontWeight: 900, color: '#1E6B3A' }}>{s.val}</p>
+              <p style={{ fontSize: 11, color: '#8B5A2B' }}>{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: 'sticky', bottom: 0 }}><BottomNav active="home" setScreen={setScreen} t={t} /></div>
+    </div>
+  );
+}
+
+// ─── SCREEN: INSIGHTS ────────────────────────────────────────────────────────
+
+function InsightsScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  const risks = [
+    { pest: 'Stem Borer', days: 12, risk: 'HIGH', color: '#D32F2F', crop: 'Rice', remedy: 'Neem-based spray' },
+    { pest: 'Whitefly', days: 20, risk: 'MEDIUM', color: '#E65100', crop: 'Cotton', remedy: 'Imidacloprid 70% WS' },
+    { pest: 'Army Worm', days: 28, risk: 'LOW', color: '#558B2F', crop: 'Maize', remedy: 'Chlorantraniliprole' },
+  ];
+  return (
+    <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <FeatureHeader title={t.f5} color="#6A1B9A" onBack={() => setScreen('dashboard')} lang={lang} setLang={setLang} />
+      <div style={{ flex: 1, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 80 }}>
+        <div style={{ background: 'white', borderRadius: 20, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: '#6A1B9A', marginBottom: 12 }}>📊 {t.insightTitle}</p>
+          <div style={{ height: 120, display: 'flex', alignItems: 'flex-end', gap: 3, padding: '0 4px' }}>
+            {[20, 35, 45, 60, 75, 90, 85, 70, 55, 40, 30, 20, 15, 10].map((h, i) => (
+              <div key={i} style={{ flex: 1, borderRadius: '3px 3px 0 0', height: `${h}%`, background: h > 70 ? '#D32F2F' : h > 50 ? '#E65100' : h > 30 ? '#F4C430' : '#2E8B57', opacity: 0.85 }} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#8B5A2B', marginTop: 4, padding: '0 4px' }}>
+            <span>Day 1</span><span>Day 15</span><span>Day 30</span>
+          </div>
+        </div>
+
+        <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>🔮 {t.upcomingRisks}</p>
+        {risks.map((r) => (
+          <div key={r.pest} style={{ background: 'white', borderRadius: 20, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.06)', borderLeft: `4px solid ${r.color}` }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <div>
+                <p style={{ fontWeight: 700, fontSize: 14, color: '#0F3D1E' }}>{r.pest}</p>
+                <p style={{ fontSize: 12, color: '#8B5A2B' }}>🌾 {r.crop} · in {r.days} days</p>
+              </div>
+              <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: `${r.color}18`, color: r.color }}>{r.risk}</span>
+            </div>
+            <div style={{ height: 6, borderRadius: 3, background: '#F5F0E8', marginBottom: 8 }}>
+              <div style={{ width: `${100 - r.days * 3}%`, height: '100%', borderRadius: 3, background: r.color }} />
+            </div>
+            <div style={{ background: `${r.color}10`, borderRadius: 10, padding: '8px 10px' }}>
+              <p style={{ fontSize: 12, fontWeight: 600, color: '#0F3D1E' }}>🧴 Use: <strong>{r.remedy}</strong></p>
+            </div>
+          </div>
+        ))}
+
+        <button style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 15, background: '#6A1B9A', color: 'white', boxShadow: '0 4px 16px rgba(106,27,154,0.35)' }}>
+          📅 {t.scheduleNow}
+        </button>
+      </div>
+      <div style={{ position: 'sticky', bottom: 0 }}><BottomNav active="home" setScreen={setScreen} t={t} /></div>
+    </div>
+  );
+}
+
+// ─── ROOT APP ────────────────────────────────────────────────────────────────
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('landing');
+  const [lang, setLang] = useState<Lang>('en');
+  const t = T[lang];
+  const props = { setScreen, lang, setLang, t };
+
+  return (
+    <div className="phone-container">
+      {screen === 'landing'  && <LandingScreen  {...props} />}
+      {screen === 'login'    && <LoginScreen    {...props} />}
+      {screen === 'otp'      && <OtpScreen      {...props} />}
+      {screen === 'profile'  && <ProfileScreen  {...props} />}
+      {screen === 'dashboard'&& <DashboardScreen{...props} />}
+      {screen === 'pest'     && <PestScreen     {...props} />}
+      {screen === 'spray'    && <SprayScreen    {...props} />}
+      {screen === 'animal'   && <AnimalScreen   {...props} />}
+      {screen === 'monitor'  && <MonitorScreen  {...props} />}
+      {screen === 'insights' && <InsightsScreen {...props} />}
+    </div>
+  );
+}
