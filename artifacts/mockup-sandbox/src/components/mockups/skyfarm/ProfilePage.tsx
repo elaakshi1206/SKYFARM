@@ -7,7 +7,6 @@ const pests = ['Pink Bollworm', 'Stem Borer', 'Whitefly', 'Aphids', 'Army Worm',
 export function ProfilePage() {
   const [selectedCrops, setSelectedCrops] = useState(['Rice 🌾', 'Cotton 🤍']);
   const [selectedPests, setSelectedPests] = useState(['Pink Bollworm', 'Aphids']);
-  const [hasDrone, setHasDrone] = useState(false);
   const progress = 65;
 
   return (
@@ -134,28 +133,6 @@ export function ProfilePage() {
                   border: `1.5px solid ${selectedPests.includes(pest) ? '#D32F2F' : '#FFCDD2'}`
                 }}
               >{pest}</button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="text-sm font-semibold flex items-center gap-1.5 mb-2" style={{color: '#1E6B3A'}}>
-            🚁 Do you have a Drone? <span className="sf-hindi text-xs font-normal" style={{color: '#8B5A2B'}}>/ क्या आपके पास ड्रोन है?</span>
-          </label>
-          <div className="flex gap-3">
-            {[true, false].map(val => (
-              <button
-                key={String(val)}
-                onClick={() => setHasDrone(val)}
-                className="flex-1 py-3 rounded-xl font-bold text-sm transition-all"
-                style={{
-                  background: hasDrone === val ? '#1E6B3A' : 'white',
-                  color: hasDrone === val ? 'white' : '#1E6B3A',
-                  border: `2px solid ${hasDrone === val ? '#1E6B3A' : '#D0C8B8'}`
-                }}
-              >
-                {val ? '✅ Yes / हाँ' : '❌ No / नहीं'}
-              </button>
             ))}
           </div>
         </div>
