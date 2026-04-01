@@ -1,23 +1,7 @@
 import './_group.css';
 
 const SkyFarmLogoSmall = () => (
-  <div className="flex items-center gap-2">
-    <svg viewBox="0 0 40 36" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-9 h-8">
-      <rect x="13" y="10" width="14" height="8" rx="4" fill="#1E6B3A"/>
-      <rect x="9" y="12" width="7" height="4" rx="2" fill="#0F3D1E"/>
-      <rect x="24" y="12" width="7" height="4" rx="2" fill="#0F3D1E"/>
-      <circle cx="9" cy="14" r="2.5" fill="#81D4FA"/>
-      <circle cx="31" cy="14" r="2.5" fill="#81D4FA"/>
-      <circle cx="17" cy="10" r="2" fill="#F4C430"/>
-      <circle cx="23" cy="10" r="2" fill="#F4C430"/>
-      <path d="M17 18 L15 26 M20 18 L20 26 M23 18 L25 26" stroke="#81D4FA" strokeWidth="1.5" strokeLinecap="round"/>
-      <path d="M2 28 Q10 22 20 25 Q30 22 38 28" stroke="#2E8B57" strokeWidth="1.5" fill="none"/>
-      <path d="M5 25 Q13 19 20 22 Q27 19 35 25" stroke="#1E6B3A" strokeWidth="1.5" fill="none"/>
-      <path d="M1 8 Q3 4 1 2 Q5 5 3 9Z" fill="#2E8B57"/>
-      <path d="M37 7 Q39 3 37 1 Q41 4 39 8Z" fill="#2E8B57"/>
-    </svg>
-    <span style={{color: '#0F3D1E', fontFamily: 'Poppins, sans-serif', fontWeight: 800, fontSize: '16px', letterSpacing: '2px'}}>SKYFARM</span>
-  </div>
+  <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm" style={{width: 52, height: 52, objectFit: 'contain'}} />
 );
 
 export function LoginPage() {

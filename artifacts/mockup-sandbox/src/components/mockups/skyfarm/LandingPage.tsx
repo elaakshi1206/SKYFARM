@@ -1,29 +1,7 @@
 import './_group.css';
 
 const SkyFarmLogo = () => (
-  <div className="flex flex-col items-center">
-    <div className="relative w-16 h-14">
-      <svg viewBox="0 0 80 70" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-        <ellipse cx="40" cy="58" rx="32" ry="8" fill="#2E8B57" opacity="0.3"/>
-        <path d="M8 52 Q20 42 40 48 Q60 42 72 52" stroke="#2E8B57" strokeWidth="2" fill="none"/>
-        <path d="M15 48 Q28 38 40 44 Q52 38 65 48" stroke="#1E6B3A" strokeWidth="2.5" fill="none"/>
-        <path d="M22 44 Q32 34 40 40 Q48 34 58 44" stroke="#1E6B3A" strokeWidth="2.5" fill="none"/>
-        <rect x="28" y="22" width="24" height="10" rx="5" fill="#1E6B3A"/>
-        <rect x="22" y="25" width="10" height="4" rx="2" fill="#0F3D1E"/>
-        <rect x="48" y="25" width="10" height="4" rx="2" fill="#0F3D1E"/>
-        <circle cx="22" cy="27" r="3" fill="#81D4FA"/>
-        <circle cx="58" cy="27" r="3" fill="#81D4FA"/>
-        <circle cx="35" cy="22" r="2.5" fill="#F4C430"/>
-        <circle cx="45" cy="22" r="2.5" fill="#F4C430"/>
-        <path d="M34 32 L32 40 M38 32 L37 40 M42 32 L43 40 M46 32 L48 40" stroke="#81D4FA" strokeWidth="1.5" strokeLinecap="round"/>
-        <path d="M5 20 Q8 14 5 10 Q10 15 8 22Z" fill="#2E8B57"/>
-        <path d="M72 18 Q76 12 74 8 Q78 14 75 20Z" fill="#2E8B57"/>
-        <path d="M15 15 Q16 8 12 5 Q18 10 16 18Z" fill="#1E6B3A"/>
-        <path d="M64 14 Q66 7 63 4 Q68 9 65 16Z" fill="#1E6B3A"/>
-      </svg>
-    </div>
-    <span style={{color: '#0F3D1E', fontFamily: 'Poppins, sans-serif', fontWeight: 800, fontSize: '18px', letterSpacing: '3px'}}>SKYFARM</span>
-  </div>
+  <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm Logo" style={{width: 72, height: 72, objectFit: 'contain'}} />
 );
 
 const LanguageToggle = () => (
@@ -50,7 +28,7 @@ export function LandingPage() {
 
       <div className="relative z-10 flex-1 flex flex-col">
         <div className="flex items-center justify-between px-5 pt-12 pb-4">
-          <SkyFarmLogo />
+          <div/>
           <LanguageToggle />
         </div>
 
@@ -60,26 +38,10 @@ export function LandingPage() {
               🌾 India's #1 Smart Farming App
             </div>
 
-            <div className="w-48 h-48 mx-auto mb-6 relative">
-              <div className="absolute inset-0 rounded-full" style={{background: 'radial-gradient(circle, rgba(244,196,48,0.3) 0%, transparent 70%)'}}/>
-              <svg viewBox="0 0 200 200" className="w-full h-full">
-                <circle cx="100" cy="110" r="70" fill="#1E6B3A" opacity="0.4"/>
-                <ellipse cx="100" cy="155" rx="65" ry="20" fill="#0F3D1E" opacity="0.6"/>
-                <path d="M40 140 Q70 120 100 130 Q130 120 160 140" stroke="#2E8B57" strokeWidth="3" fill="none"/>
-                <path d="M50 130 Q75 110 100 120 Q125 110 150 130" stroke="#2E8B57" strokeWidth="3" fill="none"/>
-                <rect x="80" y="72" width="40" height="18" rx="9" fill="#F4C430"/>
-                <rect x="68" y="77" width="18" height="8" rx="4" fill="#E65100"/>
-                <rect x="114" y="77" width="18" height="8" rx="4" fill="#E65100"/>
-                <circle cx="68" cy="81" r="5" fill="#81D4FA"/>
-                <circle cx="132" cy="81" r="5" fill="#81D4FA"/>
-                <circle cx="92" cy="72" r="4" fill="white"/>
-                <circle cx="108" cy="72" r="4" fill="white"/>
-                <path d="M88 90 L84 110 M96 90 L95 112 M104 90 L105 112 M112 90 L116 110" stroke="#81D4FA" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M30 80 Q35 60 28 50 Q40 62 36 82Z" fill="#2E8B57"/>
-                <path d="M165 75 Q172 55 167 45 Q176 58 170 78Z" fill="#2E8B57"/>
-                <path d="M55 55 Q58 38 50 28 Q62 40 58 58Z" fill="#1E6B3A"/>
-                <path d="M140 50 Q145 33 138 23 Q148 36 144 52Z" fill="#1E6B3A"/>
-              </svg>
+            <div className="flex justify-center mb-6">
+              <div className="rounded-3xl p-3" style={{background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)'}}>
+                <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm Logo" style={{width: 180, height: 180, objectFit: 'contain'}} />
+              </div>
             </div>
 
             <h1 className="text-2xl font-bold leading-tight mb-2" style={{color: 'white', textShadow: '0 2px 8px rgba(0,0,0,0.3)'}}>

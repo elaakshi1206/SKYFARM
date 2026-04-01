@@ -59,15 +59,7 @@ export function Dashboard() {
       <div className="px-4 pt-10 pb-4" style={{background: 'linear-gradient(135deg, #1E6B3A 0%, #2E8B57 100%)'}}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <svg viewBox="0 0 32 28" fill="none" className="w-8 h-7">
-              <rect x="10" y="8" width="12" height="7" rx="3.5" fill="#F4C430"/>
-              <rect x="6" y="10" width="6" height="3" rx="1.5" fill="#E65100"/>
-              <rect x="20" y="10" width="6" height="3" rx="1.5" fill="#E65100"/>
-              <circle cx="6" cy="11.5" r="2" fill="#81D4FA"/>
-              <circle cx="26" cy="11.5" r="2" fill="#81D4FA"/>
-              <path d="M4 22 Q10 18 16 20 Q22 18 28 22" stroke="white" strokeWidth="1.5" fill="none"/>
-              <path d="M6 20 Q11 16 16 18 Q21 16 26 20" stroke="white" strokeWidth="1.5" fill="none"/>
-            </svg>
+            <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm" style={{width: 44, height: 44, objectFit: 'contain'}} />
             <div>
               <p className="text-xs text-white opacity-75">Namaste! / नमस्ते!</p>
               <p className="text-base font-bold text-white">Ramesh Kumar 👋</p>
