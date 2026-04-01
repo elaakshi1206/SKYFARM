@@ -113,29 +113,6 @@ export function LandingPage() {
             <span className="sf-hindi">किसानों का भरोसा</span>
           </div>
 
-          <div className="mt-4 flex gap-3">
-            {['🌾 Rice', '🌿 Cotton', '🌽 Maize', '🌻 Mustard'].map(crop => (
-              <span key={crop} className="px-2 py-1 rounded-full text-xs font-medium" style={{background: 'rgba(255,255,255,0.2)', color: 'white'}}>
-                {crop}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="px-5 pb-8">
-          <div className="rounded-2xl p-4 flex gap-3" style={{background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)'}}>
-            {[
-              {icon: '🤖', en: 'AI Pest ID', hi: 'AI कीट पहचान'},
-              {icon: '🚁', en: 'Drone Spray', hi: 'ड्रोन स्प्रे'},
-              {icon: '📡', en: 'Crop Monitor', hi: 'फसल निगरानी'},
-            ].map(f => (
-              <div key={f.en} className="flex-1 flex flex-col items-center text-center gap-1">
-                <span className="text-2xl">{f.icon}</span>
-                <span className="text-xs font-bold text-white">{f.en}</span>
-                <span className="text-xs sf-hindi" style={{color: 'rgba(245,240,232,0.8)'}}>{f.hi}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>
