@@ -1,7 +1,7 @@
 import './_group.css';
 
 const SkyFarmLogoSmall = () => (
-  <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm" style={{width: 52, height: 52, objectFit: 'contain'}} />
+  <img src="/__mockup/images/skyfarm-logo-transparent.png" alt="SkyFarm" style={{width: 52, height: 52, objectFit: 'contain'}} />
 );
 
 export function LoginPage() {

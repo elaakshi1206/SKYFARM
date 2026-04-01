@@ -59,7 +59,7 @@ export function Dashboard() {
       <div className="px-4 pt-10 pb-4" style={{background: 'linear-gradient(135deg, #1E6B3A 0%, #2E8B57 100%)'}}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <img src="/__mockup/images/skyfarm-logo.png" alt="SkyFarm" style={{width: 44, height: 44, objectFit: 'contain'}} />
+            <img src="/__mockup/images/skyfarm-logo-transparent.png" alt="SkyFarm" style={{width: 44, height: 44, objectFit: 'contain'}} />
             <div>
               <p className="text-xs text-white opacity-75">Namaste! / नमस्ते!</p>
               <p className="text-base font-bold text-white">Ramesh Kumar 👋</p>
