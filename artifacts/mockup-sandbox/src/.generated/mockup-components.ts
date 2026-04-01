@@ -9,5 +9,6 @@ export const modules: ModuleMap = {
   "./components/mockups/skyfarm/PestDetection.tsx": () => import("../components/mockups/skyfarm/PestDetection.tsx"),
   "./components/mockups/skyfarm/PestInsights.tsx": () => import("../components/mockups/skyfarm/PestInsights.tsx"),
   "./components/mockups/skyfarm/ProfilePage.tsx": () => import("../components/mockups/skyfarm/ProfilePage.tsx"),
+  "./components/mockups/skyfarm/SkyFarmApp.tsx": () => import("../components/mockups/skyfarm/SkyFarmApp.tsx"),
   "./components/mockups/skyfarm/SmartSpraying.tsx": () => import("../components/mockups/skyfarm/SmartSpraying.tsx")
 };
