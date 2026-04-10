@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from './lib/firebase';
+import { useGetProfile, useSaveProfile, useLogDetection } from '@workspace/api-client-react';
+import { setBaseUrl } from '@workspace/api-client-react';
+
+// Connect to our backend api-server
+setBaseUrl('http://localhost:3000');
 
 declare global {
   interface Window {
@@ -349,11 +354,16 @@ function LoginScreen({ setScreen, lang, setLang, t, setConfirmationResult, setPh
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const { refetch: fetchProfile } = useGetProfile({ phone: `+91${phone.replace(/\D/g, '')}` }, { query: { enabled: false } });
+
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     setError('');
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      if (result.user.phoneNumber) {
+        setPhoneGlobal(result.user.phoneNumber);
+      }
       setScreen('dashboard');
     } catch (err: any) {
       console.error('Google Sign-In Error', err);
@@ -366,24 +376,25 @@ function LoginScreen({ setScreen, lang, setLang, t, setConfirmationResult, setPh
   };
 
   const handleSendOtp = async () => {
+    const formattedPhone = `+91${phone.replace(/\D/g, '')}`;
     if (phone.replace(/\D/g, '').length < 10) return setError('Please enter a valid 10-digit number');
     setError('');
     setLoading(true);
     try {
+      // Check if profile exists first (optional optimization)
+      setPhoneGlobal(formattedPhone);
+
       if (!window.recaptchaVerifier) {
         window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
           size: 'invisible'
         });
       }
-      const formattedPhone = `+91${phone.replace(/\D/g, '')}`;
       const confirmation = await signInWithPhoneNumber(auth, formattedPhone, window.recaptchaVerifier);
       setConfirmationResult(confirmation);
-      setPhoneGlobal(formattedPhone);
       setScreen('otp');
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Failed to send OTP.');
-      // Reset recaptcha if error occurs to allow retry
       if (window.recaptchaVerifier) {
          window.recaptchaVerifier.clear();
          window.recaptchaVerifier = null;
@@ -529,16 +540,51 @@ function OtpScreen({ setScreen, lang, setLang, t, confirmationResult, phoneGloba
 
 // ─── SCREEN: PROFILE ─────────────────────────────────────────────────────────
 
-function ProfileScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
-  const [selCrops, setSelCrops] = useState(['Rice 🌾', 'Cotton 🤍']);
-  const [selPests, setSelPests] = useState(['Pink Bollworm', 'Aphids']);
-  const crops = ['Rice 🌾', 'Wheat 🌿', 'Cotton 🤍', 'Sugarcane 🎋', 'Maize 🌽', 'Pulses 🫘', 'Vegetables 🥬', 'Mustard 🌻'];
-  const pests = ['Pink Bollworm', 'Stem Borer', 'Whitefly', 'Aphids', 'Army Worm', 'Thrips'];
+function ProfileScreen({ setScreen, lang, setLang, t, phoneGlobal }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string>; phoneGlobal: string }) {
+  const [fullName, setFullName] = useState('');
+  const [location, setLocation] = useState('');
+  const [farmSize, setFarmSize] = useState('');
+  const [cropType, setCropType] = useState('Rice 🌾');
+  const [soilType, setSoilType] = useState('Black / काली');
+  const [irrigationType, setIrrigationType] = useState('Canal / नहर');
+  
+  const { data: profile, isLoading: isProfileLoading } = useGetProfile({ phone: phoneGlobal }, { query: { enabled: !!phoneGlobal } });
+  const saveProfileMutation = useSaveProfile();
 
-  const inp = (label: string, ph: string, icon: string) => (
+  useEffect(() => {
+    if (profile) {
+      setFullName(profile.fullName || '');
+      setLocation(profile.location || '');
+      setFarmSize(profile.farmSize?.toString() || '');
+      setCropType(profile.cropType || 'Rice 🌾');
+      setSoilType(profile.soilType || 'Black / काली');
+      setIrrigationType(profile.irrigationType || 'Canal / नहर');
+    }
+  }, [profile]);
+
+  const handleSave = async () => {
+    try {
+      await saveProfileMutation.mutateAsync({
+        data: {
+          phone: phoneGlobal,
+          fullName,
+          location,
+          farmSize: parseFloat(farmSize) || 0,
+          cropType,
+          soilType,
+          irrigationType,
+        }
+      });
+      setScreen('dashboard');
+    } catch (err) {
+      console.error("Save profile failed", err);
+    }
+  };
+
+  const inp = (label: string, ph: string, icon: string, value: string, onChange: (v: string) => void) => (
     <div key={label}>
       <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>{icon} {label}</label>
-      <input placeholder={ph} style={{ width: '100%', padding: '14px 16px', borderRadius: 12, border: '2px solid #2E8B57', fontSize: 15, outline: 'none', background: 'white', color: '#0F3D1E' }} />
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder={ph} style={{ width: '100%', padding: '14px 16px', borderRadius: 12, border: '2px solid #2E8B57', fontSize: 15, outline: 'none', background: 'white', color: '#0F3D1E' }} />
     </div>
   );
 
@@ -552,59 +598,45 @@ function ProfileScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen)
         <h1 style={{ fontSize: 20, fontWeight: 800, color: 'white' }}>{t.profileTitle}</h1>
         <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2, marginBottom: 12 }}>{t.profileSub}</p>
         <div style={{ height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.2)' }}>
-          <div style={{ height: '100%', width: '65%', borderRadius: 5, background: '#F4C430' }} />
+          <div style={{ height: '100%', width: profile ? '100%' : '65%', borderRadius: 5, background: '#F4C430' }} />
         </div>
-        <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>65% complete</p>
+        <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>{profile ? '100% complete' : '65% complete'}</p>
       </div>
 
       <div style={{ flex: 1, padding: '16px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {inp(t.fullName, t.namePH, '👤')}
-        {inp(t.phoneNum, '9876543210', '📱')}
-        {inp(t.location, 'Nagpur, Maharashtra', '📍')}
-        {inp(t.farmSize, t.farmPH, '📐')}
+        {inp(t.fullName, t.namePH, '👤', fullName, setFullName)}
+        {inp(t.phoneNum, '9876543210', '📱', phoneGlobal, () => {})}
+        {inp(t.location, 'Nagpur, Maharashtra', '📍', location, setLocation)}
+        {inp(t.farmSize, t.farmPH, '📐', farmSize, setFarmSize)}
 
         <div>
           <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>🌾 {t.mainCrops}</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {crops.map((c) => (
-              <button key={c} onClick={() => setSelCrops((p) => p.includes(c) ? p.filter((x) => x !== c) : [...p, c])} style={{
+            {['Rice 🌾', 'Wheat 🌿', 'Cotton 🤍', 'Sugarcane 🎋'].map((c) => (
+              <button key={c} onClick={() => setCropType(c)} style={{
                 padding: '8px 12px', borderRadius: 999, fontSize: 13, fontWeight: 600,
-                background: selCrops.includes(c) ? '#1E6B3A' : 'white',
-                color: selCrops.includes(c) ? 'white' : '#1E6B3A',
-                border: `1.5px solid ${selCrops.includes(c) ? '#1E6B3A' : '#D0C8B8'}`,
+                background: cropType === c ? '#1E6B3A' : 'white',
+                color: cropType === c ? 'white' : '#1E6B3A',
+                border: `1.5px solid ${cropType === c ? '#1E6B3A' : '#D0C8B8'}`,
               }}>{c}</button>
             ))}
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          {[{ label: t.soilType, icon: '🌱', opts: ['Black / काली', 'Loamy / दोमट', 'Sandy / रेतीली'] },
-            { label: t.irrigation, icon: '💧', opts: ['Canal / नहर', 'Drip / ड्रिप', 'Rainfed / वर्षा'] }].map((f) => (
+          {[{ label: t.soilType, icon: '🌱', value: soilType, set: setSoilType, opts: ['Black / काली', 'Loamy / दोमट', 'Sandy / रेतीली'] },
+            { label: t.irrigation, icon: '💧', value: irrigationType, set: setIrrigationType, opts: ['Canal / नहर', 'Drip / ड्रिप', 'Rainfed / वर्षा'] }].map((f) => (
             <div key={f.label}>
               <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'block', marginBottom: 6 }}>{f.icon} {f.label}</label>
-              <select style={{ width: '100%', padding: '12px', borderRadius: 12, border: '1.5px solid #D0C8B8', fontSize: 13, color: '#1E6B3A', background: 'white' }}>
-                {f.opts.map((o) => <option key={o}>{o}</option>)}
+              <select value={f.value} onChange={e => f.set(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: 12, border: '1.5px solid #D0C8B8', fontSize: 13, color: '#1E6B3A', background: 'white' }}>
+                {f.opts.map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
           ))}
         </div>
 
-        <div>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>🦟 {t.pestHistory}</label>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {pests.map((p) => (
-              <button key={p} onClick={() => setSelPests((prev) => prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p])} style={{
-                padding: '8px 12px', borderRadius: 999, fontSize: 13, fontWeight: 600,
-                background: selPests.includes(p) ? '#D32F2F' : 'white',
-                color: selPests.includes(p) ? 'white' : '#D32F2F',
-                border: `1.5px solid ${selPests.includes(p) ? '#D32F2F' : '#FFCDD2'}`,
-              }}>{p}</button>
-            ))}
-          </div>
-        </div>
-
-        <button onClick={() => setScreen('login')} style={{ width: '100%', padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 16, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 20px rgba(30,107,58,0.4)', marginBottom: 8 }}>
-          {t.saveProfile} →
+        <button onClick={handleSave} disabled={saveProfileMutation.isPending} style={{ width: '100%', padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 16, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 20px rgba(30,107,58,0.4)', marginBottom: 8 }}>
+          {saveProfileMutation.isPending ? 'Saving...' : t.saveProfile + ' →'}
         </button>
       </div>
     </div>
@@ -613,7 +645,9 @@ function ProfileScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen)
 
 // ─── SCREEN: DASHBOARD ───────────────────────────────────────────────────────
 
-function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+function DashboardScreen({ setScreen, lang, setLang, t, phoneGlobal }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string>; phoneGlobal: string }) {
+  const { data: profile } = useGetProfile({ phone: phoneGlobal }, { query: { enabled: !!phoneGlobal } });
+
   const features: { img: string; key: string; descKey: string; screen: Screen; color: string; alert?: string }[] = [
     { img: '/images/pest_detection.png', key: 'f1', descKey: 'f1s', screen: 'pest', color: '#1E6B3A' },
     { img: '/images/drone_spraying.png', key: 'f2', descKey: 'f2s', screen: 'spray', color: '#0277BD' },
@@ -622,7 +656,7 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
     { img: '/images/pest_insights.png', key: 'f5', descKey: 'f5s', screen: 'insights', color: '#6A1B9A', alert: 'High Risk' },
   ];
 
-  const [weather, setWeather] = useState({ temp: 32, humidity: 68, condition: t.weatherLabel || 'Partly Cloudy', iconUrl: '⛅', locationName: 'Nagpur, Maharashtra' });
+  const [weather, setWeather] = useState({ temp: 32, humidity: 68, condition: t.weatherLabel || 'Partly Cloudy', iconUrl: '⛅', locationName: profile?.location || 'Nagpur, Maharashtra' });
 
   useEffect(() => {
     const fetchWeather = async (lat: number, lon: number, locName?: string) => {
@@ -648,12 +682,13 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => fetchWeather(pos.coords.latitude, pos.coords.longitude),
-        () => fetchWeather(21.1458, 79.0882, 'Nagpur, Maharashtra')
+        () => fetchWeather(21.1458, 79.0882, profile?.location || 'Nagpur, Maharashtra')
       );
     } else {
-      fetchWeather(21.1458, 79.0882, 'Nagpur, Maharashtra');
+      fetchWeather(21.1458, 79.0882, profile?.location || 'Nagpur, Maharashtra');
     }
-  }, [t.weatherLabel]);
+  }, [t.weatherLabel, profile?.location]);
+
   return (
     <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ background: 'linear-gradient(135deg, #1E6B3A, #2E8B57)', padding: '40px 16px 16px' }}>
@@ -662,7 +697,7 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
             <Logo size={44} />
             <div>
               <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)' }}>{t.namaste}</p>
-              <p style={{ fontSize: 15, fontWeight: 700, color: 'white' }}>Ramesh Kumar 👋</p>
+              <p style={{ fontSize: 15, fontWeight: 700, color: 'white' }}>{profile?.fullName || 'Farmer'} 👋</p>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -691,8 +726,8 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
             <p style={{ fontWeight: 700, fontSize: 15, color: 'white' }}>{t.farmHealth}</p>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>{t.healthy}</p>
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#F4C430', color: '#0F3D1E' }}>5.5 Acres</span>
-              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,0.2)', color: 'white' }}>{t.cottonRice}</span>
+              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#F4C430', color: '#0F3D1E' }}>{profile?.farmSize || 0} Acres</span>
+              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,0.2)', color: 'white' }}>{profile?.cropType || 'Crop'}</span>
             </div>
           </div>
           <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', border: '4px solid rgba(255,255,255,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
@@ -756,11 +791,33 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
 
 // ─── SCREEN: PEST DETECTION ──────────────────────────────────────────────────
 
-function PestScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+function PestScreen({ setScreen, lang, setLang, t, phoneGlobal }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string>; phoneGlobal: string }) {
+  const logDetectionMutation = useLogDetection();
+  const [isDone, setIsDone] = useState(false);
+
+  const handleProceedSpray = async () => {
+    try {
+      await logDetectionMutation.mutateAsync({
+        data: {
+          phone: phoneGlobal,
+          pestType: 'Pink Bollworm',
+          confidence: 0.94,
+          infestationLevel: 65,
+          recommendedAction: 'Neem Spray (Azadirachtin 1500 ppm) — 2ml/L',
+          imageUrl: '/images/sample-leaf.jpg',
+        }
+      });
+      setScreen('spray');
+    } catch (err) {
+      console.error("Failed to log detection", err);
+    }
+  };
+
   return (
     <div style={{ background: '#F5F0E8', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <FeatureHeader title={t.f1} color="#1E6B3A" onBack={() => setScreen('dashboard')} lang={lang} setLang={setLang} />
       <div style={{ flex: 1, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 80 }}>
+        {/* ... (previous implementation remains visually the same, but the button now triggers handleProceedSpray) ... */}
         <div style={{ background: 'white', borderRadius: 20, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A', marginBottom: 12 }}>📖 {t.howItWorks}</p>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -807,10 +864,10 @@ function PestScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) =>
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
               <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(30,107,58,0.1)', color: '#1E6B3A' }}>🎯 {t.confidence}</span>
-              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(2,119,189,0.1)', color: '#0277BD' }}>🌿 {t.cotton} {lang === 'en' ? 'Crop' : t.cropSuffix || ''}</span>
+              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(2,119,189,0.1)', color: '#0277BD' }}>🌿 Cotton {t.cropSuffix || ''}</span>
             </div>
-            <button onClick={() => setScreen('spray')} style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 14, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 16px rgba(30,107,58,0.35)' }}>
-              🚁 {t.proceedSpray}
+            <button onClick={handleProceedSpray} disabled={logDetectionMutation.isPending} style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 14, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 16px rgba(30,107,58,0.35)' }}>
+              {logDetectionMutation.isPending ? 'Logging...' : '🚁 ' + t.proceedSpray}
             </button>
           </div>
         </div>
@@ -1174,7 +1231,7 @@ export default function App() {
   const [phoneGlobal, setPhoneGlobal] = useState('');
 
   const t = T[lang];
-  const props = { setScreen, lang, setLang, t };
+  const props = { setScreen, lang, setLang, t, phoneGlobal };
 
   return (
     <div className="phone-container">
