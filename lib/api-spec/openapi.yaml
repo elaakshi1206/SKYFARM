@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for SkyFarm
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: Farmer profile operations
+  - name: detections
+    description: Pest detection operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +26,83 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get farmer profile
+      parameters:
+        - name: phone
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FarmerProfile"
+        "404":
+          description: Profile not found
+    post:
+      operationId: saveProfile
+      tags: [profile]
+      summary: Save farmer profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmerProfile"
+      responses:
+        "200":
+          description: Profile saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FarmerProfile"
+
+  /detections:
+    get:
+      operationId: getDetections
+      tags: [detections]
+      summary: Get recent detections
+      parameters:
+        - name: phone
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of detections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Detection"
+    post:
+      operationId: logDetection
+      tags: [detections]
+      summary: Log a new pest detection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Detection"
+      responses:
+        "200":
+          description: Detection logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Detection"
+
 components:
   schemas:
     HealthStatus:
@@ -33,4 +112,49 @@ components:
           type: string
       required:
         - status
+
+    FarmerProfile:
+      type: object
+      properties:
+        phone:
+          type: string
+        fullName:
+          type: string
+        location:
+          type: string
+        farmSize:
+          type: number
+        cropType:
+          type: string
+        soilType:
+          type: string
+        irrigationType:
+          type: string
+      required:
+        - phone
+
+    Detection:
+      type: object
+      properties:
+        id:
+          type: integer
+        phone:
+          type: string
+        pestType:
+          type: string
+        confidence:
+          type: number
+        infestationLevel:
+          type: integer
+        imageUrl:
+          type: string
+        recommendedAction:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - phone
+        - pestType
+
 
