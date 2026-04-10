@@ -614,12 +614,12 @@ function ProfileScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen)
 // ─── SCREEN: DASHBOARD ───────────────────────────────────────────────────────
 
 function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
-  const features: { icon: string; key: string; descKey: string; screen: Screen; color: string; alert?: string }[] = [
-    { icon: '🔍', key: 'f1', descKey: 'f1s', screen: 'pest', color: '#1E6B3A' },
-    { icon: '🚁', key: 'f2', descKey: 'f2s', screen: 'spray', color: '#0277BD' },
-    { icon: '🐄', key: 'f3', descKey: 'f3s', screen: 'animal', color: '#E65100', alert: '1 Alert' },
-    { icon: '📡', key: 'f4', descKey: 'f4s', screen: 'monitor', color: '#558B2F' },
-    { icon: '📊', key: 'f5', descKey: 'f5s', screen: 'insights', color: '#6A1B9A', alert: 'High Risk' },
+  const features: { img: string; key: string; descKey: string; screen: Screen; color: string; alert?: string }[] = [
+    { img: '/images/pest_detection.png', key: 'f1', descKey: 'f1s', screen: 'pest', color: '#1E6B3A' },
+    { img: '/images/drone_spraying.png', key: 'f2', descKey: 'f2s', screen: 'spray', color: '#0277BD' },
+    { img: '/images/animal_intrusion.png', key: 'f3', descKey: 'f3s', screen: 'animal', color: '#E65100', alert: '1 Alert' },
+    { img: '/images/crop_monitoring.png', key: 'f4', descKey: 'f4s', screen: 'monitor', color: '#558B2F' },
+    { img: '/images/pest_insights.png', key: 'f5', descKey: 'f5s', screen: 'insights', color: '#6A1B9A', alert: 'High Risk' },
   ];
 
   const [weather, setWeather] = useState({ temp: 32, humidity: 68, condition: t.weatherLabel || 'Partly Cloudy', iconUrl: '⛅', locationName: 'Nagpur, Maharashtra' });
@@ -703,23 +703,44 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
       </div>
 
       <div style={{ flex: 1, padding: '12px 16px 0', overflowY: 'auto' }}>
-        <p style={{ fontSize: 15, fontWeight: 700, color: '#1E6B3A', marginBottom: 12 }}>{t.mainFeatures}</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 80 }}>
+        <p style={{ fontSize: 16, fontWeight: 800, color: '#1E6B3A', marginBottom: 14 }}>{t.mainFeatures}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, paddingBottom: 100 }}>
           {features.map((f) => (
             <button key={f.key} onClick={() => setScreen(f.screen)} style={{
-              background: 'white', borderRadius: 20, padding: '14px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              boxShadow: '0 2px 12px rgba(0,0,0,0.06)', textAlign: 'left', width: '100%',
+              background: 'white', borderRadius: 24, padding: '16px', display: 'flex', flexDirection: 'column', 
+              alignItems: 'center', justifyContent: 'center', gap: 10, position: 'relative',
+              boxShadow: '0 4px 14px rgba(0,0,0,0.08)', textAlign: 'center', width: '100%', aspectRatio: '1/1',
+              border: '1px solid rgba(30,107,58,0.05)',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 56, height: 56, borderRadius: 16, background: `${f.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0 }}>{f.icon}</div>
-                <div>
-                  <p style={{ fontSize: 14, fontWeight: 700, color: '#0F3D1E' }}>{t[f.key]}</p>
-                  <p style={{ fontSize: 12, color: '#8B5A2B', marginTop: 2 }}>{t[f.descKey]}</p>
-                </div>
+              {f.alert && (
+                <span style={{ 
+                  position: 'absolute', top: 10, right: 10, padding: '2px 8px', borderRadius: 999, 
+                  fontSize: 10, fontWeight: 700, background: `${f.color}15`, color: f.color 
+                }}>{f.alert}</span>
+              )}
+              
+              <div style={{ 
+                width: 72, height: 72, borderRadius: 20, background: `${f.color}10`, 
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                overflow: 'hidden'
+              }}>
+                {f.img.length > 2 ? (
+                  <img src={f.img} alt={t[f.key]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  <span style={{ fontSize: 32 }}>{f.img}</span>
+                )}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                {f.alert && <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: `${f.color}18`, color: f.color }}>{f.alert}</span>}
-                <span style={{ padding: '6px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, background: f.color, color: 'white' }}>{t.open}</span>
+              
+              <div>
+                <p style={{ fontSize: 13, fontWeight: 800, color: '#0F3D1E', lineHeight: 1.2 }}>{t[f.key]}</p>
+              </div>
+              
+              <div style={{ 
+                marginTop: 'auto', width: '100%', display: 'flex', justifyContent: 'center'
+              }}>
+                <span style={{ 
+                  fontSize: 11, fontWeight: 700, color: f.color, opacity: 0.8
+                }}>{t.open.split(' ')[0]} →</span>
               </div>
             </button>
           ))}
