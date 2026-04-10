@@ -21,10 +21,10 @@ router.get("/detections", async (req, res) => {
       ...doc.data()
     }));
 
-    res.json(detections);
+    return res.json(detections);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -50,13 +50,13 @@ router.post("/detections", async (req, res) => {
 
     const docRef = await db.collection("detections").add(newDetection);
 
-    res.json({
+    return res.json({
       id: docRef.id,
       ...newDetection,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 

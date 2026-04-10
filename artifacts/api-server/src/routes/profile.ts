@@ -18,10 +18,10 @@ router.get("/profile", async (req, res) => {
       return res.status(404).json({ error: "Profile not found" });
     }
 
-    res.json(userDoc.data());
+    return res.json(userDoc.data());
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -49,10 +49,10 @@ router.post("/profile", async (req, res) => {
     const userDocRef = db.collection("users").doc(phone);
     await userDocRef.set(data, { merge: true });
 
-    res.json({ success: true, ...data });
+    return res.json({ success: true, ...data });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from './lib/firebase';
 import { useGetProfile, useSaveProfile, useLogDetection } from '@workspace/api-client-react';
@@ -309,39 +310,221 @@ const FeatureHeader = ({ title, color, onBack, lang, setLang }: { title: string;
 // ─── SCREEN: LANDING ────────────────────────────────────────────────────────
 
 function LandingScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) => void; lang: Lang; setLang: (l: Lang) => void; t: Record<string, string> }) {
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { 
+      opacity: 1,
+      transition: { 
+        staggerChildren: 0.15,
+        delayChildren: 0.3
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { type: 'spring' as const, damping: 20, stiffness: 100 }
+    }
+  };
+
   return (
-    <div style={{ background: 'linear-gradient(180deg, #0F3D1E 0%, #1E6B3A 40%, #2E8B57 100%)', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '48px 20px 8px' }}>
-        <LangToggle lang={lang} setLang={setLang} />
+    <div style={{ 
+      position: 'relative',
+      height: '100%', 
+      display: 'flex', 
+      flexDirection: 'column',
+      overflow: 'hidden',
+      background: '#0F3D1E'
+    }}>
+      {/* Background Image with Overlay */}
+      <div style={{
+        position: 'absolute',
+        top: 0, left: 0, right: 0, bottom: 0,
+        backgroundImage: 'url("/images/farm_bg.png")',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        zIndex: 0
+      }} />
+      <div style={{
+        position: 'absolute',
+        top: 0, left: 0, right: 0, bottom: 0,
+        background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(15,61,30,0.85) 100%)',
+        zIndex: 1
+      }} />
+
+      {/* Header / Language Toggle */}
+      <div style={{ 
+        position: 'relative', 
+        zIndex: 10, 
+        display: 'flex', 
+        justifyContent: 'flex-end', 
+        padding: '52px 20px 0' 
+      }}>
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+          <LangToggle lang={lang} setLang={setLang} />
+        </motion.div>
       </div>
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', textAlign: 'center' }}>
-        <span style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 20, background: 'rgba(244,196,48,0.2)', color: '#F4C430', border: '1px solid rgba(244,196,48,0.4)', display: 'inline-block' }}>
-          🌾 {t.tagline}
-        </span>
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        style={{ 
+          flex: 1, 
+          position: 'relative', 
+          zIndex: 10, 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          padding: '0 24px'
+        }}
+      >
+        {/* Glass Card Container */}
+        <motion.div 
+          variants={itemVariants}
+          style={{
+            background: 'rgba(255, 255, 255, 0.08)',
+            backdropFilter: 'blur(16px)',
+            borderRadius: 32,
+            padding: '32px 24px',
+            width: '100%',
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.3)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center'
+          }}
+        >
+          <motion.div 
+            variants={itemVariants}
+            style={{ 
+              padding: '8px 16px', 
+              borderRadius: 999, 
+              fontSize: 12, 
+              fontWeight: 700, 
+              marginBottom: 16, 
+              background: 'rgba(145, 208, 242, 0.2)', // Light Blue from logo
+              color: '#91D0F2', 
+              border: '1px solid rgba(145, 208, 242, 0.3)',
+              textTransform: 'uppercase',
+              letterSpacing: '1px'
+            }}
+          >
+            🌾 {t.tagline}
+          </motion.div>
 
-        <Logo size={420} style={{ filter: 'drop-shadow(0px 0px 8px rgba(255, 255, 255, 0.9)) drop-shadow(0px 0px 20px rgba(255, 255, 255, 0.6))' }} />
+          <motion.div 
+            variants={itemVariants}
+            whileHover={{ scale: 1.05 }}
+            style={{ 
+              marginBottom: 8,
+              position: 'relative',
+              width: 140,
+              height: 140,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'rgba(255,255,255,0.9)',
+              borderRadius: '50%',
+              padding: 20,
+              boxShadow: '0 10px 30px rgba(0,0,0,0.2), inset 0 0 20px rgba(137, 195, 74, 0.2)'
+            }}
+          >
+            <Logo size={80} style={{ filter: 'none' }} />
+          </motion.div>
 
-        <h1 style={{ fontSize: 26, fontWeight: 800, color: 'white', lineHeight: 1.3, margin: '12px 0 4px', textShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-          Smart Pest Control &<br />Precision Spraying
-        </h1>
-        <p style={{ fontSize: 14, fontWeight: 600, color: 'rgba(245,240,232,0.85)', marginBottom: 32 }}>for Indian Farmers · भारतीय किसानों के लिए</p>
+          <motion.h1 
+            variants={itemVariants}
+            style={{ 
+              fontSize: 28, 
+              fontWeight: 900, 
+              color: 'white', 
+              lineHeight: 1.2, 
+              margin: '16px 0 8px',
+              fontFamily: 'Poppins'
+            }}
+          >
+            Smart Pest Control<br />& Precision Spraying
+          </motion.h1>
+          
+          <motion.p 
+            variants={itemVariants}
+            style={{ 
+              fontSize: 14, 
+              fontWeight: 500, 
+              color: 'rgba(255,255,255,0.7)', 
+              marginBottom: 32 
+            }}
+          >
+            Healthy Crops, Happy Farmers.<br />
+            भारतीय किसानों के लिए आधुनिक समाधान
+          </motion.p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 320 }}>
-          <button onClick={() => setScreen('profile')} style={{
-            padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 17,
-            background: '#F4C430', color: '#0F3D1E', boxShadow: '0 6px 24px rgba(244,196,48,0.4)',
-          }}>{t.signup}</button>
-          <button onClick={() => setScreen('login')} style={{
-            padding: '18px 0', borderRadius: 20, fontWeight: 800, fontSize: 17,
-            background: 'rgba(255,255,255,0.15)', color: 'white', border: '2px solid rgba(255,255,255,0.4)',
-          }}>{t.login}</button>
-        </div>
-      </div>
+          <motion.div 
+            variants={itemVariants}
+            style={{ 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: 12, 
+              width: '100%'
+            }}
+          >
+            <button 
+              onClick={() => setScreen('profile')} 
+              style={{
+                padding: '18px 0', 
+                borderRadius: 20, 
+                fontWeight: 800, 
+                fontSize: 17,
+                background: '#89C34A', // Lime Green from logo
+                color: '#0F3D1E', 
+                boxShadow: '0 8px 30px rgba(137,195,74,0.4)',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+              onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+            >
+              {t.signup}
+            </button>
+            <button 
+              onClick={() => setScreen('login')} 
+              style={{
+                padding: '18px 0', 
+                borderRadius: 20, 
+                fontWeight: 800, 
+                fontSize: 17,
+                background: 'rgba(255,255,255,0.1)', 
+                color: 'white', 
+                border: '1px solid rgba(255,255,255,0.3)',
+                backdropFilter: 'blur(5px)',
+              }}
+            >
+              {t.login}
+            </button>
+          </motion.div>
+        </motion.div>
+      </motion.div>
 
-      <p style={{ textAlign: 'center', fontSize: 12, color: 'rgba(245,240,232,0.65)', paddingBottom: 32 }}>
-        ✓ {t.trusted} <strong style={{ color: '#F4C430' }}>{t.farmers}</strong>
-      </p>
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1 }}
+        style={{ 
+          position: 'relative', 
+          zIndex: 10, 
+          textAlign: 'center', 
+          fontSize: 13, 
+          color: 'rgba(255,255,255,0.5)', 
+          padding: '24px 0 40px' 
+        }}
+      >
+        ✓ {t.trusted} <strong style={{ color: '#89C34A' }}>{t.farmers}</strong>
+      </motion.div>
     </div>
   );
 }
