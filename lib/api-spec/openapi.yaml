@@ -130,6 +130,14 @@ components:
           type: string
         irrigationType:
           type: string
+        lang:
+          type: string
+        areaUnit:
+          type: string
+        pushEnabled:
+          type: boolean
+        smsEnabled:
+          type: boolean
       required:
         - phone
 
