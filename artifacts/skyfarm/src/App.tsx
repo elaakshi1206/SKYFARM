@@ -70,13 +70,24 @@ const T: Record<Lang, Record<string, string>> = {
     upcomingRisks: 'Upcoming Risks & Prevention',
     scheduleNow: 'Schedule Prevention Now',
     newHere: 'New here?', signUpNow: 'Sign Up',
-    stemBorer: 'Stem Borer', whitefly: 'Whitefly', armyWorm: 'Army Worm',
-    rice: 'Rice', cotton: 'Cotton', maize: 'Maize',
-    high: 'HIGH', medium: 'MEDIUM', low: 'LOW',
-    inDays: 'in', daysTxt: 'days',
-    neemSpray: 'Neem-based spray', imidacloprid: 'Imidacloprid 70% WS', chlorantraniliprole: 'Chlorantraniliprole',
-    useTxt: 'Use:',
     day1: 'Day 1', day15: 'Day 15', day30: 'Day 30',
+    wheat: 'Wheat', sugarcane: 'Sugarcane', pulses: 'Pulses', vegetables: 'Vegetables', mustard: 'Mustard',
+    pinkBollworm: 'Pink Bollworm', aphids: 'Aphids', thrips: 'Thrips',
+    blackSoil: 'Black / काली', loamySoil: 'Loamy / दोमट', sandySoil: 'Sandy / रेतीली',
+    canal: 'Canal / नहर', drip: 'Drip / ड्रिप', rainfed: 'Rainfed / वर्षा',
+    account: 'Account', editProfile: 'Edit Profile', logout: 'Logout',
+    prefs: 'Preferences', langLabel: 'Language', areaUnit: 'Area Unit',
+    notifs: 'Notifications', push: 'Push Alerts', sms: 'SMS Alerts',
+    about: 'About SkyFarm', ver: 'Version 1.0.0',
+    done: 'Done', highRisk: 'High Risk', healthyLabel: 'Healthy',
+    fieldMap: 'Field Aerial Map', sampleLabel: 'Cotton Leaf Sample',
+    goat: 'Goat', cattle: 'Cattle', wildBoar: 'Wild Boar',
+    neemSprayDetail: 'Neem Spray (Azadirachtin 1500 ppm) — 2ml/L',
+    chlorpyrifos: 'Chlorpyrifos 20% EC',
+    morningTime: 'Early morning 6–8 AM',
+    acres40: '2.3 Acres (40% field)',
+    urgentAttention: 'needs urgent attention!',
+    cottonRice: 'Cotton + Rice',
   },
   hi: {
     tagline: 'भारत का नंबर 1 स्मार्ट खेती ऐप',
@@ -136,13 +147,24 @@ const T: Record<Lang, Record<string, string>> = {
     upcomingRisks: 'आगामी जोखिम और बचाव',
     scheduleNow: 'अभी बचाव शेड्यूल करें',
     newHere: 'नए हैं?', signUpNow: 'साइन अप करें',
-    stemBorer: 'तना छेदक', whitefly: 'सफेद मक्खी', armyWorm: 'सैनिक कीट',
-    rice: 'धान', cotton: 'कपास', maize: 'मक्का',
-    high: 'उच्च', medium: 'मध्यम', low: 'कम',
-    inDays: '', daysTxt: 'दिनों में',
-    neemSpray: 'नीम आधारित स्प्रे', imidacloprid: 'इमिडाक्लोप्रिड 70% WS', chlorantraniliprole: 'क्लोरेंट्रानिलिप्रोल',
-    useTxt: 'उपयोग:',
     day1: 'दिन 1', day15: 'दिन 15', day30: 'दिन 30',
+    wheat: 'गेहूँ', sugarcane: 'गन्ना', pulses: 'दालें', vegetables: 'सब्जियाँ', mustard: 'सरसों',
+    pinkBollworm: 'गुलाबी बोलवर्म', aphids: 'एफिड्स', thrips: 'थ्रिप्स',
+    blackSoil: 'काली मिट्टी', loamySoil: 'दोमट मिट्टी', sandySoil: 'रेतीली मिट्टी',
+    canal: 'नहर', drip: 'ड्रिप', rainfed: 'वर्षा आधारित',
+    account: 'खाता', editProfile: 'प्रोफाइल बदलें', logout: 'लॉग आउट',
+    prefs: 'प्राथमिकताएं', langLabel: 'भाषा', areaUnit: 'क्षेत्र इकाई',
+    notifs: 'सूचनाएं', push: 'पुश अलर्ट', sms: 'SMS अलर्ट',
+    about: 'SkyFarm के बारे में', ver: 'संस्करण 1.0.0',
+    done: 'पूरा हुआ', highRisk: 'उच्च जोखिम', healthyLabel: 'स्वस्थ',
+    fieldMap: 'खेत का हवाई नक्शा', sampleLabel: 'कपास के पत्ते का नमूना',
+    goat: 'बकरी', cattle: 'मवेशी', wildBoar: 'जंगली सुअर',
+    neemSprayDetail: 'नीम स्प्रे (एजाडाइरेक्टिन 1500 पीपीएम) — 2 मिली/लीटर',
+    chlorpyrifos: 'क्लोरोपायरीफॉस 20% ईसी',
+    morningTime: 'सुबह 6-8 बजे',
+    acres40: '2.3 एकड़ (40% खेत)',
+    urgentAttention: 'पर तुरंत ध्यान देने की आवश्यकता है!',
+    cottonRice: 'कपास + धान',
   },
   mr: {
     tagline: 'भारताचा नंबर 1 स्मार्ट शेती अ‍ॅप',
@@ -202,13 +224,24 @@ const T: Record<Lang, Record<string, string>> = {
     upcomingRisks: 'आगामी जोखीम आणि प्रतिबंध',
     scheduleNow: 'आत्ता प्रतिबंध शेड्यूल करा',
     newHere: 'नवीन आहात?', signUpNow: 'साइन अप करा',
-    stemBorer: 'खोडकिडा', whitefly: 'पांढरी माशी', armyWorm: 'लष्करी अळी',
-    rice: 'भात', cotton: 'कापूस', maize: 'मका',
-    high: 'उच्च', medium: 'मध्यम', low: 'कमी',
-    inDays: '', daysTxt: 'दिवसांत',
-    neemSpray: 'कडुनिंब आधारित फवारणी', imidacloprid: 'इमिडाक्लोप्रिड 70% WS', chlorantraniliprole: 'क्लोरेंट्रानिलिप्रोल',
-    useTxt: 'वापरा:',
     day1: 'दिवस 1', day15: 'दिवस 15', day30: 'दिवस 30',
+    wheat: 'गहू', sugarcane: 'ऊस', pulses: 'कडधान्ये', vegetables: 'भाज्या', mustard: 'मोहरी',
+    pinkBollworm: 'गुलाबी बोलवर्म', aphids: 'मावा', thrips: 'फुलकिडे',
+    blackSoil: 'काळी माती', loamySoil: 'दोमट माती', sandySoil: 'रेताड माती',
+    canal: 'कालवा', drip: 'ठिबक', rainfed: 'कोरडवाहू',
+    account: 'खाते', editProfile: 'प्रोफाइल संपादित करा', logout: 'लॉग आउट',
+    prefs: 'प्राधान्ये', langLabel: 'भाषा', areaUnit: 'क्षेत्र एकम',
+    notifs: 'सूचना', push: 'पुश अलर्ट', sms: 'SMS अलर्ट',
+    about: 'SkyFarm बद्दल', ver: 'आवृत्ती 1.0.0',
+    done: 'पूर्ण', highRisk: 'उच्च जोखीम', healthyLabel: 'निरोगी',
+    fieldMap: 'शेताचा हवाई नकाशा', sampleLabel: 'कापूस पानाचा नमुना',
+    goat: 'शेळी', cattle: 'गुरेढोरे', wildBoar: 'रानडुक्कर',
+    neemSprayDetail: 'कडुनिंब फवारणी (अझाडिराक्टिन १५०० पीपीएम) — २ मिली/लीटर',
+    chlorpyrifos: 'क्लोरोपायरीफॉस २०% ईसी',
+    morningTime: ' पहाटे ६-८',
+    acres40: '२.३ एकर (४०% शेत)',
+    urgentAttention: 'कडे त्वरित लक्ष देण्याची गरज आहे!',
+    cottonRice: 'कापूस + भात',
   },
 };
 
@@ -659,7 +692,7 @@ function DashboardScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Scree
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>{t.healthy}</p>
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
               <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#F4C430', color: '#0F3D1E' }}>5.5 Acres</span>
-              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,0.2)', color: 'white' }}>Cotton + Rice</span>
+              <span style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,0.2)', color: 'white' }}>{t.cottonRice}</span>
             </div>
           </div>
           <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', border: '4px solid rgba(255,255,255,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
@@ -733,7 +766,7 @@ function PestScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) =>
           <div style={{ height: 176, background: 'linear-gradient(135deg, #e8f5e9, #c8e6c9)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
-              <p style={{ fontSize: 13, color: '#1E6B3A', fontWeight: 500 }}>Cotton Leaf Sample</p>
+              <p style={{ fontSize: 13, color: '#1E6B3A', fontWeight: 500 }}>{t.sampleLabel}</p>
             </div>
             <div style={{ position: 'absolute', top: 40, left: 80, width: 48, height: 48, borderRadius: '50%', border: '2px dashed #D32F2F', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(211,47,47,0.1)', fontSize: 18 }}>🐛</div>
             <div style={{ position: 'absolute', bottom: 40, right: 56, width: 40, height: 40, borderRadius: '50%', border: '2px dashed #D32F2F', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(211,47,47,0.1)', fontSize: 16 }}>🐛</div>
@@ -749,11 +782,11 @@ function PestScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) =>
             </div>
             <div style={{ background: 'rgba(244,196,48,0.1)', border: '1px solid rgba(244,196,48,0.3)', borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
               <p style={{ fontSize: 11, fontWeight: 700, color: '#8B5A2B', marginBottom: 4 }}>🌿 {t.recAction}</p>
-              <p style={{ fontSize: 13, fontWeight: 600, color: '#0F3D1E' }}>Neem Spray (Azadirachtin 1500 ppm) — 2ml/L</p>
+              <p style={{ fontSize: 13, fontWeight: 600, color: '#0F3D1E' }}>{t.neemSprayDetail}</p>
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
               <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(30,107,58,0.1)', color: '#1E6B3A' }}>🎯 {t.confidence}</span>
-              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(2,119,189,0.1)', color: '#0277BD' }}>🌿 {t.cropLabel}</span>
+              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11, background: 'rgba(2,119,189,0.1)', color: '#0277BD' }}>🌿 {t.cotton} {lang === 'en' ? 'Crop' : t.cropSuffix || ''}</span>
             </div>
             <button onClick={() => setScreen('spray')} style={{ width: '100%', padding: '16px 0', borderRadius: 18, fontWeight: 800, fontSize: 14, background: '#1E6B3A', color: 'white', boxShadow: '0 4px 16px rgba(30,107,58,0.35)' }}>
               🚁 {t.proceedSpray}
@@ -790,17 +823,17 @@ function SprayScreen({ setScreen, lang, setLang, t }: { setScreen: (s: Screen) =
           <div style={{ height: 176, background: 'linear-gradient(135deg, #c8e6c9, #a5d6a7)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
             <div style={{ textAlign: 'center' }}>
               <p style={{ fontSize: 40, marginBottom: 8 }}>🗺️</p>
-              <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>Field Aerial Map</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: '#1E6B3A' }}>{t.fieldMap}</p>
               <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'center' }}>
-                <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#D32F2F', color: 'white' }}>🔴 High Risk</span>
-                <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#2E8B57', color: 'white' }}>🟢 Healthy</span>
+                <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#D32F2F', color: 'white' }}>🔴 {t.highRisk}</span>
+                <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: '#2E8B57', color: 'white' }}>🟢 {t.healthyLabel}</span>
               </div>
             </div>
           </div>
           <div style={{ padding: 16 }}>
             <div style={{ background: 'rgba(2,119,189,0.08)', border: '1px solid #B3E5FC', borderRadius: 12, padding: 12, marginBottom: 12 }}>
               <p style={{ fontSize: 13, fontWeight: 700, color: '#0277BD', marginBottom: 8 }}>🧪 {t.sprayPlan}</p>
-              {[{ k: t.pesticide, v: 'Chlorpyrifos 20% EC' }, { k: t.quantity, v: '2.5 ml / liter' }, { k: t.bestTime, v: 'Early morning 6–8 AM' }, { k: t.areaToSpray, v: '2.3 Acres (40% field)' }].map((r) => (
+              {[{ k: t.pesticide, v: t.chlorpyrifos }, { k: t.quantity, v: '2.5 ml / liter' }, { k: t.bestTime, v: t.morningTime }, { k: t.areaToSpray, v: t.acres40 }].map((r) => (
                 <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0', fontSize: 12 }}>
                   <span style={{ color: '#8B5A2B' }}>{r.k}</span>
                   <span style={{ fontWeight: 700, color: '#0F3D1E' }}>{r.v}</span>
